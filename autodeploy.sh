@@ -25,21 +25,27 @@ export PATH="/usr/local/cpanel/3rdparty/lib/path-bin:/usr/local/bin:/usr/bin:/bi
 main() {
   local repo="$HOME/repositories/Monopoly"
   local dal="main"
+  local damga="$HOME/monopoly/.yayindaki-surum"
 
   cd "$repo"
   git fetch --quiet origin "$dal"
 
-  local yerel uzak
-  yerel="$(git rev-parse HEAD)"
+  local yayinda uzak
   uzak="$(git rev-parse "origin/$dal")"
 
+  # Karsilastirma deponun HEAD'i ile DEGIL, gercekten yayina alinmis surumle
+  # yapilir. Sebep: cPanel panelindeki "Update from Remote" dugmesi depoyu
+  # ilerletir ama yayina almaz; HEAD'e baksaydik "her sey guncel" sanip yeni
+  # surumu hic yayinlamazdik. Damgayi deploy.sh, yayin bittikten sonra yazar.
+  yayinda="$(cat "$damga" 2>/dev/null || echo yok)"
+
   # Degisiklik yoksa sessizce cik: cron gunlugu bosuna sismesin.
-  if [ "$yerel" = "$uzak" ]; then
+  if [ "$yayinda" = "$uzak" ]; then
     return 0
   fi
 
   echo "==================================================================="
-  echo "$(date '+%F %T')  yeni surum: ${yerel:0:7} -> ${uzak:0:7}"
+  echo "$(date '+%F %T')  yayinlanacak: ${yayinda:0:7} -> ${uzak:0:7}"
 
   # Bu klon bir calisma alani degil, yayin kopyasidir; uzaktaki hale birebir
   # esitlenir. Sunucuda elle yapilmis degisiklik varsa bilerek atilir.
@@ -53,7 +59,13 @@ main() {
 
   bash "$repo/deploy.sh"
 
-  echo "$(date '+%F %T')  yayin tamamlandi."
+  # Damgayi burada da yaziyoruz. deploy.sh zaten yaziyor, ama o dosya depodan
+  # geliyor: eski bir surumunde bu satir bulunmayabilir. Damga yazilmazsa her
+  # calismada bastan yayin yapilir ve sonsuz donguye girilir. Izleyici depo
+  # disinda durdugu icin bu satir her zaman gecerlidir.
+  git -C "$repo" rev-parse HEAD > "$damga"
+
+  echo "$(date '+%F %T')  yayin tamamlandi: $(git -C "$repo" rev-parse --short HEAD)"
 }
 
 main "$@"

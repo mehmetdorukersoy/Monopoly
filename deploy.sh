@@ -84,4 +84,11 @@ echo "== 6/6 Uygulama yeniden baslatiliyor =="
 mkdir -p "$APP/tmp"
 touch "$APP/tmp/restart.txt"
 
-echo "Yayin tamamlandi."
+# Yayina alinan surumu isaretle. autodeploy.sh bu damgayi uzaktaki surumle
+# karsilastirir; deponun HEAD'ine bakmaz. Boylece depo baska bir yolla
+# ilerletilirse (ornegin cPanel panelindeki "Update from Remote") yeni surum
+# yine de yayinlanir. Damga en sona yazilir: yayin yarida kalirsa yazilmaz ve
+# bir sonraki calismada yeniden denenir.
+git -C "$REPO" rev-parse HEAD > "$APP/.yayindaki-surum"
+
+echo "Yayin tamamlandi: $(git -C "$REPO" rev-parse --short HEAD)"
