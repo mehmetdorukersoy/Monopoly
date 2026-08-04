@@ -14,6 +14,13 @@ geliştiriyor. Canlı adres: https://dev1a.ixirhost.com/~mehmetdo/
   metinler **Türkçe**dir. Değişken/fonksiyon adları yeni kodda Türkçe tercih
   edilir (eski koddan kalan İngilizce adlar zorunlu olmadıkça değiştirilmez).
 
+## OTOMATİK İŞ AKIŞI VE YAYIN KURALI (ZORUNLU)
+
+> ⚠️ **HER İŞ BİTTİĞİNDE OTOMATİK PUSH VE NOT DÜZENİ:**
+> 1. Yapılan tüm değişikliklerin ve yapılan işlerin özeti **`GUNCELLEME_NOTLARI.md`** dosyasına yeni bir madde olarak eklenir.
+> 2. `frontend` derlemesi (`npm run build`) tamamlanır ve `dist` klasörü `backend/public` içine kopyalanır.
+> 3. Kullanıcının tekrar "push et" veya "push yaz" demesine HİÇBİR ZAMAN GEREK KALMADAN, **her iş tamamlandığında otomatik olarak `push.bat` betiği çalıştırılır** ve değişiklikler GitHub'a gönderilir.
+
 ## Teknolojiler
 
 | Katman   | Teknoloji |

@@ -29,3 +29,6 @@ Tarih: 05 Ağustos 2026
 6. **🎯 Dinamik Açık Artırma Metin Değişimi**
    - Masa kurma modalinde "Özel Kurallar" altındaki "Açık Artırma" kutusu işaretlendiğinde (`[x]`) yukarıdaki **Klasik Monopoly** alt metni anında *"Bildiğin Monopoly: resmî kurallar, açık artırma açık."* olarak güncellenir.
    - İşaret kaldırıldığında (`[ ]`) metin otomatik olarak *"açık artırma kapalı."* haline döner.
+
+7. **⚙️ Otomatik Push ve Güncelleme Notu Kuralı Sabitlendi**
+   - Her geliştirme tamamlandığında özetin `GUNCELLEME_NOTLARI.md` dosyasına eklenmesi ve kullanıcının `push` demesine gerek kalmadan otomatik olarak `push.bat` betiğinin çalıştırılması zorunlu kural (`CLAUDE.md`) olarak kaydedildi.
