@@ -31,14 +31,15 @@ git add -A
 if errorlevel 1 goto :hata
 
 rem git diff --cached --quiet : fark VARSA 1, yoksa 0 dondurur.
+rem Yeni degisiklik yoksa commit atlanir ama islem DURMAZ: daha once
+rem commit'lenip gonderilememis bir sey olabilir, o da bu kosuda gitsin.
 git diff --cached --quiet
-if not errorlevel 1 (
-  echo Gonderilecek bir degisiklik yok.
-  goto :son
+if errorlevel 1 (
+  git commit -m "%MESAJ%"
+  if errorlevel 1 goto :hata
+) else (
+  echo Yeni bir degisiklik yok - varsa bekleyen commit'ler gonderilecek.
 )
-
-git commit -m "%MESAJ%"
-if errorlevel 1 goto :hata
 
 echo.
 echo === Uzak depodaki degisiklikler aliniyor ===

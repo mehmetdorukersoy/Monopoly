@@ -56,6 +56,12 @@ cd "$REPO/frontend"
 "$NPM" install --no-audit --no-fund
 
 echo "== 3/6 Arayuz derleniyor =="
+# Sayfanin kosesindeki surum etiketi icin: hangi commit'ten derlendigi ve o
+# commit'in tarihi. vite.config.js bunlari once ortamdan okur, bulamazsa
+# kendisi git'e sorar. Buradan vermemizin sebebi, derlemenin her kosulda dogru
+# depoyu ($REPO) gostermesini garantiye almak.
+export VITE_SURUM="$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo bilinmiyor)"
+export VITE_SURUM_TARIHI="$(git -C "$REPO" log -1 --format=%cd --date=format:'%d.%m.%Y %H:%M' 2>/dev/null || true)"
 "$NPM" run build
 
 echo "== 4/6 Arayuz yayin dizinine kopyalaniyor =="
@@ -65,11 +71,11 @@ mkdir -p "$APP/public"
 cp -a "$REPO/frontend/dist/." "$APP/public/"
 
 echo "== 5/6 Sunucu dosyalari kopyalaniyor =="
-# DIKKAT: users.json ve saved_games.json bilerek kopyalanmaz.
-# Bunlar sunucudaki canli oyun verisidir; her yayinda depodaki eski hallerine
-# donmemeleri gerekir. Bu yuzden dosyalar tek tek, adiyla kopyalanir.
-cp -a "$REPO/backend/index.js"     "$APP/index.js"
-cp -a "$REPO/backend/boardData.js" "$APP/boardData.js"
+# DIKKAT: users.json, saved_games.json ve ayarlar.json bilerek kopyalanmaz.
+# Bunlar sunucudaki CANLI veridir (uyeler, kayitli oyunlar, yonetici ayarlari);
+# her yayinda depodaki hallerine donmemeleri gerekir. Bu yuzden yalnizca kod
+# dosyalari (*.js) ve package.json kopyalanir.
+cp -a "$REPO"/backend/*.js         "$APP/"
 cp -a "$REPO/backend/package.json" "$APP/package.json"
 
 # Calisma zamani bagimliliklari sanal ortama kurulur; $APP/node_modules oraya

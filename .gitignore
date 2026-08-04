@@ -18,6 +18,8 @@ logs/
 # (.env.production kasten haric tutuldu: gizli bilgi icermez, derleme icin gerekli.)
 backend/users.json
 backend/saved_games.json
+# Yonetim panelinden degistirilen sunucu ayarlari — canli veridir.
+backend/ayarlar.json
 
 # OS
 .DS_Store

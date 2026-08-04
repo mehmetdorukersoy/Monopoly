@@ -16,6 +16,11 @@
   font-family: 'Outfit', sans-serif;
 }
 
+html {
+  /* Kaydırma çubuğu belirip kaybolduğunda sayfanın yana "zıplamasını" önler */
+  scrollbar-gutter: stable;
+}
+
 body {
   color: var(--text-color);
   min-height: 100vh;
@@ -25,20 +30,31 @@ body {
   /* Tatlı bir pastel gradient arkaplan */
   background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
   background-attachment: fixed;
+  /* Mobilde çift dokunuş yakınlaştırmasını ve dokunma gecikmesini kapat */
+  touch-action: manipulation;
+  overflow-x: hidden;
 }
 
 .app-container {
   width: 100vw;
   height: 100vh;
+  height: 100dvh; /* Mobil tarayıcılarda adres çubuğu hesaba katılır */
   max-width: none;
   display: flex;
   gap: 8px;
   padding: 6px;
 }
 
+/* Giriş/Lobi sahnesi: içerik büyüyünce ortalanmış kutu zıplamasın diye
+   yukarıdan hizalanır ve kendi içinde kayar. */
+.lobi-sahnesi {
+  padding-bottom: 64px; /* alttaki site rozeti içeriğin üstüne binmesin */
+}
+
 /* Glassmorphism panel (Açık renkli) */
 .glass-panel {
   background: var(--panel-bg);
+  -webkit-backdrop-filter: blur(15px);
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
   border: 1px solid rgba(255, 255, 255, 0.8);
@@ -263,6 +279,7 @@ button:active {
   width: 100vw;
   height: 100vh;
   background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   z-index: 9999;
   display: flex;
@@ -444,6 +461,7 @@ button:active {
   width: 100vw;
   height: 100vh;
   background: rgba(10, 15, 30, 0.75);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   z-index: 10000;
   display: flex;
@@ -666,6 +684,7 @@ button:active {
   width: 100vw;
   height: 100vh;
   background: rgba(15, 23, 42, 0.75);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
@@ -1031,6 +1050,7 @@ button:active {
 .floating-roll-btn {
   animation: floatingRollPulse 1.6s infinite ease-in-out;
   transition: all 0.2s ease;
+  -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1071,6 +1091,7 @@ button:active {
     width: min(320px, 86vw) !important;
     z-index: 500 !important;
     background: rgba(255, 255, 255, 0.98) !important;
+    -webkit-backdrop-filter: blur(25px) !important;
     backdrop-filter: blur(25px) !important;
     box-shadow: 10px 0 40px rgba(0, 0, 0, 0.3) !important;
     overflow-y: auto !important;
@@ -1287,4 +1308,50 @@ button:active {
   border-radius: 50%;
   filter: blur(70px);
   opacity: 0.65;
+}
+
+/* ==========================================================================
+   UX DÜZELTMELERİ (kaymalar, dokunmatik cihazlar, mobil üst rozet)
+   ========================================================================== */
+
+/* Dokunmatik cihazlarda hover büyümesi titreme/kayma yapar; kapat. */
+@media (hover: none) {
+  button:hover {
+    transform: none;
+  }
+  .property-group-pill:hover {
+    transform: none;
+  }
+}
+
+/* Fare olan cihazlarda da büyüme daha zarif olsun (taşma/kayma azalır). */
+@media (hover: hover) {
+  button:hover {
+    transform: translateY(-2px) scale(1.02);
+  }
+}
+
+/* Mobilde üst rozetin ikincil bilgileri gizlenir; tahtaya yer kalır. */
+@media (max-width: 700px) {
+  .rozet-detay {
+    display: none !important;
+  }
+}
+
+/* Zar kutuları overlay içinde biraz küçük dursun */
+.dice-pair .die-face-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  padding: 5px;
+}
+.dice-pair .die-dot {
+  width: 9px;
+  height: 9px;
+}
+
+/* Numara girişlerinin ok düğmeleri (spinner) modallarda taşmasın */
+input[type="number"] {
+  text-align: center;
+  margin-bottom: 0;
 }

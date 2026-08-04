@@ -84,7 +84,7 @@ function DiceOverlay({ diceResult }) {
     }}>
       <div style={{
         background: 'rgba(15, 23, 42, 0.94)',
-        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)', backdropFilter: 'blur(20px)',
         padding: '12px 22px',
         borderRadius: '20px',
         border: '2px solid rgba(255, 255, 255, 0.3)',
@@ -96,35 +96,13 @@ function DiceOverlay({ diceResult }) {
         fontWeight: 800,
         fontSize: '1rem'
       }}>
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <div style={{
-            width: '44px',
-            height: '44px',
-            background: 'linear-gradient(135deg, #ff4757, #ff6b81)',
-            borderRadius: '12px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '1.5rem',
-            boxShadow: '0 6px 14px rgba(255, 71, 87, 0.4)',
-            border: '2px solid rgba(255,255,255,0.4)'
-          }}>
-            {spinning ? randomFace1 : diceResult.dice1}
+        {/* Gerçek zar görünümü: dönerken die-spin, durunca die-land animasyonu */}
+        <div className="dice-pair">
+          <div className={`die-wrapper ${spinning ? 'die-spin-1' : 'die-land'}`}>
+            <DieFace number={spinning ? randomFace1 : diceResult.dice1} />
           </div>
-          <div style={{
-            width: '44px',
-            height: '44px',
-            background: 'linear-gradient(135deg, #2ed573, #7bed9f)',
-            borderRadius: '12px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '1.5rem',
-            color: '#2f3542',
-            boxShadow: '0 6px 14px rgba(46, 213, 115, 0.4)',
-            border: '2px solid rgba(255,255,255,0.4)'
-          }}>
-            {spinning ? randomFace2 : diceResult.dice2}
+          <div className={`die-wrapper ${spinning ? 'die-spin-2' : 'die-land'}`}>
+            <DieFace number={spinning ? randomFace2 : diceResult.dice2} />
           </div>
         </div>
         <div style={{ textAlign: 'left' }}>
@@ -154,6 +132,8 @@ function PropertyDetailPopup({ square, onClose, isPinned, players, gameState, my
   const isOwnerMe = owner && myId && owner.id === myId;
   const hasSet = owner && hasFullColorSetFront(owner.properties, square.color);
   const houseCount = (hasSet && gameState?.houses && gameState.houses[square.id]) || 0;
+  // Otel eşiği masanın kurallarından gelir (hızlı oyunda 4, klasikte 5).
+  const otelEsigi = gameState?.kurallar?.otelEsigi || 5;
 
   return (
     <div className="property-popup-overlay">
@@ -255,7 +235,7 @@ function PropertyDetailPopup({ square, onClose, isPinned, players, gameState, my
                 {square.type === 'property' && owner && !isMortgaged && hasSet && (
                   <div style={{ marginTop: '8px', fontSize: '0.85rem', color: '#2f3542', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f1f2f6', padding: '6px 10px', borderRadius: '8px' }}>
                     <span>Arsa Seviyesi:</span>
-                    <strong>{houseCount === 5 ? '🏨 OTEL' : (houseCount > 0 ? `🏠 ${houseCount} Ev` : '0 Ev')}</strong>
+                    <strong>{houseCount >= otelEsigi ? '🏨 OTEL' : (houseCount > 0 ? `🏠 ${houseCount} Ev` : '0 Ev')}</strong>
                   </div>
                 )}
 
@@ -290,25 +270,25 @@ function PropertyDetailPopup({ square, onClose, isPinned, players, gameState, my
                             </div>
                             <button
                               style={{
-                                background: houseCount >= 5 ? '#b2bec3' : 'linear-gradient(135deg, #00b894, #00cec9)',
+                                background: houseCount >= otelEsigi ? '#b2bec3' : 'linear-gradient(135deg, #00b894, #00cec9)',
                                 color: '#fff',
                                 border: 'none',
                                 padding: '10px 14px',
                                 borderRadius: '10px',
                                 fontWeight: 800,
-                                cursor: houseCount >= 5 ? 'not-allowed' : 'pointer',
+                                cursor: houseCount >= otelEsigi ? 'not-allowed' : 'pointer',
                                 width: '100%',
-                                boxShadow: houseCount >= 5 ? 'none' : '0 4px 12px rgba(0, 184, 148, 0.35)',
+                                boxShadow: houseCount >= otelEsigi ? 'none' : '0 4px 12px rgba(0, 184, 148, 0.35)',
                                 fontSize: '0.88rem'
                               }}
-                              disabled={houseCount >= 5}
+                              disabled={houseCount >= otelEsigi}
                               onClick={() => {
-                                if (socket && houseCount < 5) socket.emit('upgrade_property', { squareId: square.id });
+                                if (socket && houseCount < otelEsigi) socket.emit('upgrade_property', { squareId: square.id });
                               }}
                             >
-                              {houseCount >= 5 ? '🏨 Maksimum Seviye (OTEL)' : `🏗️ +1 Ev / Otel Kur ($${square.housePrice || 100})`}
+                              {houseCount >= otelEsigi ? '🏨 Maksimum Seviye (OTEL)' : `🏗️ +1 Ev / Otel Kur ($${square.housePrice || 100})`}
                             </button>
-                            {houseCount < 5 && (
+                            {houseCount < otelEsigi && (
                               <button
                                 style={{
                                   background: 'linear-gradient(135deg, #0984e3, #74b9ff)',
@@ -424,6 +404,8 @@ export default function Board({ players, diceResult, gameState, socket, myId }) 
   const [visualPositions, setVisualPositions] = useState({});
   const [hoveredSquare, setHoveredSquare] = useState(null);
   const [clickedSquare, setClickedSquare] = useState(null);
+  // Tahta karelerindeki 🏨/🏠 göstergesi için otel eşiği (hızlı oyunda 4).
+  const otelEsigiTahta = gameState?.kurallar?.otelEsigi || 5;
 
   const targetPositionsRef = useRef({});
   const diceResultRef = useRef(null);
@@ -539,7 +521,7 @@ export default function Board({ players, diceResult, gameState, socket, myId }) 
               const validHouses = (hasSet && gameState?.houses?.[square.id]) || 0;
               return (
                 <div className="square-header" style={{ backgroundColor: square.color, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2px', flexWrap: 'wrap', overflow: 'hidden' }}>
-                  {validHouses === 5 ? (
+                  {validHouses >= otelEsigiTahta ? (
                     <span style={{ fontSize: '0.75rem', background: '#d63031', color: '#fff', padding: '0px 2px', borderRadius: '3px', fontWeight: 900, lineHeight: 1 }}>🏨</span>
                   ) : (
                     Array.from({ length: validHouses }).map((_, i) => (
