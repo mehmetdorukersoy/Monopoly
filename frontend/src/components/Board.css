@@ -1,0 +1,546 @@
+.monopoly-board-grid {
+  width: 100%;
+  max-width: min(84vh, 92%);
+  margin-top: 45px !important; /* Üstteki kompakt yazılara değmeden tahtayı ortalar ve büyütür */
+  aspect-ratio: 1/1;
+  background: #ffffff; /* Temiz beyaz zemin */
+  border-radius: 12px;
+  border: 4px solid rgba(0,0,0,0.1);
+  display: grid;
+  grid-template-columns: 1.3fr repeat(9, 1fr) 1.3fr;
+  grid-template-rows: 1.3fr repeat(9, 1fr) 1.3fr;
+  position: relative;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+  overflow: hidden;
+  contain: content;
+}
+
+.board-center-logo {
+  grid-column: 2 / 11;
+  grid-row: 2 / 11;
+  background: radial-gradient(circle, #fcf2e3 0%, #fad3d0 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(3rem, 7vw, 7rem);
+  font-weight: 800;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 15px;
+  transform: rotate(-45deg);
+  box-shadow: inset 0 0 50px rgba(255,255,255,0.8);
+  text-shadow: 0 5px 15px rgba(0,0,0,0.15);
+}
+
+.board-square {
+  border: 1px solid rgba(0,0,0,0.05);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: #ffffff;
+  overflow: hidden;
+  text-align: center;
+  transition: background 0.3s ease;
+  contain: paint;
+}
+
+/* Yönlendirme Sınıfları */
+.left-col .square-content { transform: rotate(90deg); transform-origin: center; padding-top: 15px; }
+.top-row .square-content { transform: rotate(180deg); }
+.right-col .square-content { transform: rotate(-90deg); transform-origin: center; padding-top: 15px; }
+
+/* Renk barları için yönlendirmeler */
+.left-col { flex-direction: row-reverse; }
+.left-col .square-header { height: 100%; width: 25%; border-bottom: none; border-left: 2px solid rgba(0,0,0,0.05); }
+
+.top-row { flex-direction: column-reverse; }
+.top-row .square-header { border-bottom: none; border-top: 2px solid rgba(0,0,0,0.05); }
+
+.right-col { flex-direction: row; }
+.right-col .square-header { height: 100%; width: 25%; border-bottom: none; border-right: 2px solid rgba(0,0,0,0.05); }
+
+.bottom-row .square-header {
+  height: 25%;
+  width: 100%;
+  border-bottom: 2px solid rgba(0,0,0,0.05);
+}
+
+/* Kamu Fonu, Şans ve İdareler Özel Üst Başlık Çubuğu Formatlaması */
+.left-col .chest-header, .left-col .chance-header, .left-col .utility-header {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-size: 0.52rem !important;
+}
+
+.right-col .chest-header, .right-col .chance-header, .right-col .utility-header {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 0.52rem !important;
+}
+
+.top-row .chest-header, .top-row .chance-header, .top-row .utility-header {
+  transform: rotate(180deg);
+}
+
+.corner-square {
+  justify-content: center;
+  align-items: center;
+  background: #f1f2f6;
+}
+.corner-square .square-content {
+  transform: none !important;
+  font-size: 1rem;
+}
+
+.square-content {
+  padding: 4px 2px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.square-name-container {
+  width: 100%;
+  height: 22px;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.square-icon {
+  font-size: 1.4rem;
+  margin: 1px 0;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.15));
+}
+
+.square-price {
+  font-size: 0.85rem; 
+  font-weight: 800;
+  color: #485460;
+  margin-bottom: 2px;
+}
+
+/* Piyonlar */
+.pawns-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
+  padding: 5px;
+  z-index: 20;
+}
+
+.pawn {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.pawn-initial {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+/* Kutu Hover & Active Highlight Effect */
+.board-square {
+  cursor: pointer;
+}
+
+.board-square:hover,
+.board-square.active-highlight {
+  background: #fdfbf7;
+  box-shadow: inset 0 0 0 3px #74b9ff;
+  z-index: 30;
+}
+
+/* Center Property Deed Popup Card */
+.property-popup-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 99990 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+  animation: fadeInPopup 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes fadeInPopup {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.property-popup-card {
+  width: 92%;
+  max-width: 300px;
+  max-height: 78vh;
+  overflow-y: auto;
+  margin-top: 25px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(25px);
+  border-radius: 16px;
+  border: 2px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+}
+
+.property-popup-header {
+  padding: 12px 10px;
+  text-align: center;
+  color: #fff;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.deed-title {
+  font-size: 0.72rem;
+  letter-spacing: 3px;
+  font-weight: 700;
+  opacity: 0.95;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.property-popup-name {
+  font-size: 1.35rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.property-popup-header.special-header {
+  background: linear-gradient(135deg, #74b9ff, #0984e3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.property-popup-icon {
+  font-size: 2.2rem;
+  margin-bottom: 4px;
+}
+
+.property-popup-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.popup-price-badge {
+  text-align: center;
+  background: #2ed573;
+  color: #fff;
+  font-weight: 900;
+  font-size: 1.1rem;
+  padding: 5px 12px;
+  border-radius: 20px;
+  margin: 0 auto 4px auto;
+  box-shadow: 0 4px 12px rgba(46, 213, 115, 0.3);
+}
+
+.rent-table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rent-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #2f3542;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.rent-row:nth-child(even) {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.rent-row span {
+  font-weight: 500;
+}
+
+.rent-row strong {
+  font-weight: 800;
+  color: #1e272e;
+}
+
+.popup-divider {
+  height: 1px;
+  background: rgba(0, 0, 0, 0.08);
+  margin: 2px 0;
+}
+
+.rent-table.mini .rent-row {
+  font-size: 0.82rem;
+  color: #57606f;
+}
+
+.popup-special-desc {
+  text-align: center;
+  color: #2f3542;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  padding: 6px 0;
+}
+
+.popup-owner-status {
+  text-align: center;
+  font-size: 0.85rem;
+  background: #f1f2f6;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px dashed rgba(0, 0, 0, 0.15);
+  margin-top: 4px;
+}
+
+.popup-close-btn {
+  margin: 0 14px 14px 14px;
+  padding: 9px;
+  background: #ff6b81;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.popup-close-btn:hover {
+  background: #ff4757;
+  transform: scale(1.02);
+}
+
+/* ================= 3D ZAR ATMA & PİYON HOPLAMA EFİKTLERİ ================= */
+.die-face-box {
+  width: 60px;
+  height: 60px;
+  background: #ffffff;
+  border-radius: 14px;
+  border: 2px solid #dcdde1;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.25), inset 0 0 12px rgba(0,0,0,0.05);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 6px;
+}
+
+.die-dot {
+  width: 11px;
+  height: 11px;
+  background: #2f3542;
+  border-radius: 50%;
+  margin: auto;
+  box-shadow: inset 0 2px 3px rgba(0,0,0,0.5);
+}
+
+.dot-top-left { grid-column: 1; grid-row: 1; }
+.dot-top-right { grid-column: 3; grid-row: 1; }
+.dot-middle-left { grid-column: 1; grid-row: 2; }
+.dot-center { grid-column: 2; grid-row: 2; background: #eb4d4b; }
+.dot-middle-right { grid-column: 3; grid-row: 2; }
+.dot-bottom-left { grid-column: 1; grid-row: 3; }
+.dot-bottom-right { grid-column: 3; grid-row: 3; }
+
+.die-wrapper {
+  display: inline-block;
+  transform-style: preserve-3d;
+}
+
+.die-spin-1 {
+  animation: rollSpin1 1.2s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+.die-spin-2 {
+  animation: rollSpin2 1.2s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+@keyframes rollSpin1 {
+  0% { transform: rotate(0deg) scale(0.75); }
+  40% { transform: rotate(-360deg) scale(1.15); }
+  80% { transform: rotate(-720deg) scale(0.9); }
+  100% { transform: rotate(-1080deg) scale(1); }
+}
+
+@keyframes rollSpin2 {
+  0% { transform: rotate(0deg) scale(0.75); }
+  40% { transform: rotate(360deg) scale(1.15); }
+  80% { transform: rotate(720deg) scale(0.9); }
+  100% { transform: rotate(1080deg) scale(1); }
+}
+
+.die-land {
+  animation: landPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes landPop {
+  0% { transform: scale(1.35) rotate(15deg); }
+  50% { transform: scale(0.9) rotate(-5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.dice-overlay-container {
+  position: fixed !important;
+  top: 75px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: auto !important;
+  height: auto !important;
+  z-index: 99999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+
+.dice-overlay-content {
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(16px);
+  padding: 10px 24px;
+  border-radius: 50px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  animation: slideDownDice 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes slideDownDice {
+  from { opacity: 0; transform: translateY(-25px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.dice-pair {
+  display: flex;
+  gap: 12px;
+}
+
+.dice-result-badge {
+  font-size: 1.05rem;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 6px 16px;
+  border-radius: 30px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.dice-result-badge strong {
+  color: #2ed573;
+  font-weight: 900;
+  font-size: 1.2rem;
+}
+
+/* Piyon Adım Atarken Hoplayarak Zıplama Animasyonu */
+.pawn-hop {
+  animation: pawnHop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pawnHop {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-22px) scale(1.3); box-shadow: 0 20px 25px rgba(0,0,0,0.4); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* ==========================================
+   MOBILE & TABLET BOARD RESPONSIVE RULES
+   ========================================== */
+@media (max-width: 900px) {
+  .monopoly-board-grid {
+    width: min(96vw, 78vh) !important;
+    height: min(96vw, 78vh) !important;
+    max-width: none !important;
+    margin-top: 35px !important;
+    border-width: 2px !important;
+  }
+  .board-center-logo {
+    font-size: clamp(2rem, 6vw, 4.5rem) !important;
+    letter-spacing: 6px !important;
+  }
+  .square-price {
+    font-size: clamp(0.5rem, 1.6vw, 0.75rem) !important;
+  }
+  .pawn {
+    width: clamp(16px, 3.8vw, 24px) !important;
+    height: clamp(16px, 3.8vw, 24px) !important;
+    border-width: 1.5px !important;
+  }
+  .pawn-initial {
+    font-size: clamp(0.6rem, 1.8vw, 0.8rem) !important;
+  }
+  .property-popup-overlay {
+    grid-column: 1 / 12 !important;
+    grid-row: 1 / 12 !important;
+    background: rgba(0, 0, 0, 0.4) !important;
+  }
+  .property-popup-card {
+    width: 96% !important;
+    max-width: 330px !important;
+  }
+  .property-popup-header {
+    padding: 10px 8px !important;
+  }
+  .property-popup-name {
+    font-size: 1.15rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .monopoly-board-grid {
+    width: min(98vw, 72vh) !important;
+    height: min(98vw, 72vh) !important;
+    margin-top: 40px !important;
+  }
+  .square-icon {
+    font-size: 1.1rem !important;
+  }
+  .pawn {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  .pawn-initial {
+    font-size: 0.65rem !important;
+  }
+}
+

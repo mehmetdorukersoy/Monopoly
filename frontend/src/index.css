@@ -1,0 +1,1290 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
+
+:root {
+  --primary: #74b9ff; /* Pastel mavi */
+  --bg-color: #f1f2f6; 
+  --panel-bg: rgba(255, 255, 255, 0.7);
+  --text-color: #2f3542;
+  --accent: #ff6b81; /* Pastel pembe/kırmızı */
+  --border-radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Outfit', sans-serif;
+}
+
+body {
+  color: var(--text-color);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Tatlı bir pastel gradient arkaplan */
+  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+  background-attachment: fixed;
+}
+
+.app-container {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+}
+
+/* Glassmorphism panel (Açık renkli) */
+.glass-panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: var(--border-radius);
+  padding: 20px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+}
+
+.login-screen {
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+}
+
+.login-screen h1 {
+  font-size: 4.5rem;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, #74b9ff, #ff6b81, #ffa502);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 700;
+  filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.1));
+}
+
+input {
+  padding: 15px 25px;
+  border-radius: 12px;
+  border: 2px solid rgba(0, 0, 0, 0.05);
+  background: rgba(255, 255, 255, 0.9);
+  color: #2f3542;
+  font-size: 1.2rem;
+  margin-bottom: 25px;
+  width: 320px;
+  outline: none;
+  transition: all 0.3s ease;
+  text-align: center;
+  font-weight: 500;
+}
+
+input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 15px rgba(116, 185, 255, 0.4);
+}
+
+button {
+  padding: 15px 35px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #74b9ff, #0984e3);
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 6px 20px rgba(116, 185, 255, 0.4);
+}
+
+button:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 10px 25px rgba(116, 185, 255, 0.6);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+.roll-btn {
+  background: linear-gradient(135deg, #7bed9f, #2ed573);
+  box-shadow: 0 6px 20px rgba(46, 213, 115, 0.4);
+  color: #fff;
+}
+.roll-btn:hover {
+  box-shadow: 0 10px 25px rgba(46, 213, 115, 0.6);
+}
+
+/* Layout for game */
+.game-layout {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+}
+
+/* Collapsible sidebars */
+.sidebar {
+  width: 275px;
+  position: relative;
+}
+
+.sidebar.collapsed {
+  width: 40px;
+  padding: 5px;
+  align-items: center;
+  overflow: hidden;
+}
+
+.sidebar.collapsed > :not(.collapse-btn) {
+  display: none !important;
+}
+
+.collapse-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 6px 10px;
+  background: #dfe4ea;
+  color: #2f3542;
+  font-size: 0.9rem;
+  border-radius: 8px;
+  box-shadow: none;
+  z-index: 10;
+}
+.collapse-btn:hover {
+  background: #ced6e0;
+  transform: scale(1.05);
+}
+.sidebar.collapsed .collapse-btn {
+  position: static;
+  margin-top: 5px;
+}
+
+.board-area {
+  flex: 1; /* Tahtanın maksimum alanı kaplamasını sağlar */
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.25);
+  padding: 55px 10px 10px 10px !important;
+  border-radius: var(--border-radius);
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.02);
+  overflow: hidden;
+}
+
+.players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 40px; /* Buton için boşluk */
+}
+
+.player-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-left: 8px solid;
+  background: rgba(255,255,255,0.88);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.player-card.active {
+  background: #fff;
+  transform: translateX(5px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  border: 1px solid rgba(0,0,0,0.05);
+  border-left: 8px solid;
+}
+
+.player-name {
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.player-money {
+  color: #2ed573;
+  font-weight: 800;
+  font-size: 1.3rem;
+}
+
+.action-panel {
+  width: 250px;
+}
+
+.log-panel {
+  flex: 1;
+  overflow-y: auto;
+  font-size: 0.95rem;
+  padding: 15px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 12px;
+  margin-top: 15px;
+  border: 1px solid rgba(0,0,0,0.05);
+}
+
+/* Custom Scrollbar for Logs */
+.log-panel::-webkit-scrollbar {
+  width: 6px;
+}
+.log-panel::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.05);
+  border-radius: 3px;
+}
+.log-panel::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.15);
+  border-radius: 3px;
+}
+
+.log-entry {
+  margin-bottom: 12px;
+  border-bottom: 1px dashed rgba(0,0,0,0.1);
+  padding-bottom: 8px;
+  line-height: 1.4;
+  color: #2f3542;
+  font-weight: 500;
+}
+
+/* Satın Alma Teklifi Modalı */
+.property-offer-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeInModal 0.25s ease-out;
+}
+
+@keyframes fadeInModal {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.property-offer-modal {
+  width: 90%;
+  max-width: 350px;
+  max-height: 78vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  margin-top: 25px;
+}
+
+.offer-header {
+  padding: 12px 14px;
+  text-align: center;
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.offer-header span {
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  font-weight: 700;
+  opacity: 0.95;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.offer-header h2 {
+  font-size: 1.25rem;
+  font-weight: 900;
+  margin: 0;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.offer-body {
+  padding: 12px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.offer-price-tag {
+  background: #2ed573;
+  color: white;
+  font-size: 1.15rem;
+  font-weight: 900;
+  padding: 4px 14px;
+  border-radius: 20px;
+  display: inline-block;
+  margin: 0 auto;
+  box-shadow: 0 4px 10px rgba(46, 213, 115, 0.35);
+}
+
+.offer-body p {
+  color: #485460;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.offer-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.buy-btn {
+  flex: 1;
+  padding: 10px 8px;
+  background: #2ed573;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(46, 213, 115, 0.3);
+  transition: all 0.2s ease;
+}
+
+.buy-btn:hover {
+  background: #26af5f;
+  transform: translateY(-2px);
+}
+
+.skip-btn {
+  flex: 1;
+  padding: 10px 8px;
+  background: #ff4757;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
+  transition: all 0.2s ease;
+}
+
+.skip-btn:hover {
+  background: #e84118;
+  transform: translateY(-2px);
+}
+
+/* Oyuncu kartlarındaki arsa rozetleri - UX Birleşimi Deneyimi (Renk Grubu Portföyü) */
+.player-properties-grouped {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(0,0,0,0.12);
+}
+
+.property-group-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #ffffff;
+  border-left: 6px solid #57606f;
+  padding: 8px 10px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+  transition: transform 0.2s ease;
+  width: 100%;
+}
+
+.property-group-pill:hover {
+  transform: translateX(3px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+}
+
+.group-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.group-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.grouped-prop-item {
+  white-space: normal;
+  word-break: break-word;
+  overflow: visible;
+  line-height: 1.25;
+}
+
+/* ================= AÇIK ARTTIRMA / MÜZAYEDE SALONU ================= */
+.auction-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(10, 15, 30, 0.75);
+  backdrop-filter: blur(12px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeInModal 0.25s ease-out;
+}
+
+.auction-modal {
+  width: 92%;
+  max-width: 440px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  border: 4px solid #f39c12;
+  display: flex;
+  flex-direction: column;
+}
+
+.auction-header {
+  padding: 18px 20px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(135deg, #f39c12, #d35400);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.auction-header span {
+  font-size: 0.8rem;
+  letter-spacing: 3px;
+  font-weight: 800;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.auction-header h2 {
+  font-size: 1.6rem;
+  font-weight: 900;
+  margin: 0;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.25);
+}
+
+.auction-body {
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.auction-bid-card {
+  width: 100%;
+  background: #f8f9fa;
+  border: 2px solid rgba(0,0,0,0.08);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.03);
+}
+
+.auction-current-price {
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: #2ed573;
+  line-height: 1;
+  margin: 8px 0;
+  text-shadow: 0 2px 5px rgba(46, 213, 115, 0.25);
+}
+
+.auction-highest-bidder {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #2f3542;
+}
+
+.auction-timer-badge {
+  background: #ff4757;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.1rem;
+  padding: 6px 18px;
+  border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(255, 71, 87, 0.35);
+  animation: pulseTimer 1s infinite;
+}
+
+@keyframes pulseTimer {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.auction-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.bid-btn {
+  padding: 12px 6px;
+  background: #2ed573;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 10px rgba(46, 213, 115, 0.25);
+}
+
+.bid-btn:hover:not(:disabled) {
+  background: #26af5f;
+  transform: translateY(-2px);
+}
+
+.bid-btn:disabled {
+  background: #ced6e0;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.7;
+}
+
+.withdraw-btn {
+  width: 100%;
+  padding: 12px;
+  background: #ff6b81;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.withdraw-btn:hover {
+  background: #ff4757;
+  transform: translateY(-2px);
+}
+
+.auction-btn {
+  flex: 1;
+  padding: 14px;
+  background: #f39c12;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+  transition: all 0.2s ease;
+}
+
+.auction-btn:hover {
+  background: #e67e22;
+  transform: translateY(-2px);
+}
+
+/* ================= KODES KEFALET BUTONU ================= */
+.jail-bail-btn {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #f0932b, #eb4d4b);
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(235, 77, 75, 0.4);
+  transition: all 0.2s ease;
+}
+
+.jail-bail-btn:hover {
+  background: linear-gradient(135deg, #e58e26, #d63031);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(235, 77, 75, 0.5);
+}
+
+/* ================= BANKA TAHSİLAT & ÖDEME BİLDİRİMİ (SOL ALT KÖŞE - TAHTAYA DEĞMEZ) ================= */
+.bank-tx-toast {
+  position: fixed;
+  bottom: 15px;
+  left: 10px;
+  top: auto;
+  transform: none;
+  background: linear-gradient(135deg, #1e272e, #2f3542);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 2px solid #2ed573;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(46, 213, 115, 0.3);
+  z-index: 9999999;
+  font-size: 0.85rem;
+  max-width: 260px;
+  width: 260px;
+  animation: slideUpToast 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.bank-tx-toast strong {
+  color: #2ed573;
+  font-weight: 900;
+}
+
+@keyframes slideUpToast {
+  0% { transform: translateY(100%) scale(0.85); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ================= ŞANS VE KAMU FONU KART MODALI ================= */
+.card-drawn-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 25000;
+  animation: fadeInOverlay 0.3s ease;
+}
+
+.card-drawn-modal {
+  background: #ffffff;
+  width: 92%;
+  max-width: 440px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: 28px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+  transform: scale(0.9);
+  animation: popCardModal 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-drawn-header {
+  padding: 22px 26px;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* === KLASİK MONOPOLY ŞANS (TURUNCU) KARTI ÖN YÜZÜ === */
+.card-drawn-modal.chance {
+  border: 4px solid #e67e22;
+  background: #fffaf0;
+}
+
+.card-drawn-modal.chance .card-drawn-header {
+  background: linear-gradient(135deg, #f39c12, #e67e22, #d35400);
+  box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4);
+  color: #ffffff;
+}
+
+.card-drawn-modal.chance .card-drawn-title {
+  color: #d35400;
+}
+
+.card-drawn-modal.chance .card-drawn-btn {
+  background: linear-gradient(135deg, #e67e22, #d35400);
+  color: #ffffff;
+}
+
+/* === KLASİK MONOPOLY KAMU FONU (ALTIN SARI) KARTI ÖN YÜZÜ === */
+.card-drawn-modal.chest {
+  border: 4px solid #f1c40f;
+  background: #fffdf5;
+}
+
+.card-drawn-modal.chest .card-drawn-header {
+  background: linear-gradient(135deg, #ffeaa7, #fdcb6e, #f1c40f);
+  box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4);
+  color: #2d3436;
+}
+
+.card-drawn-modal.chest .card-drawn-title {
+  color: #2d3436;
+}
+
+.card-drawn-modal.chest .card-drawn-btn {
+  background: linear-gradient(135deg, #f1c40f, #f39c12);
+  color: #2d3436;
+  font-weight: 900;
+}
+
+.card-drawn-modal.parking .card-drawn-header {
+  background: linear-gradient(135deg, #00b894, #00cec9);
+  box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+}
+
+.card-drawn-modal.tax .card-drawn-header {
+  background: linear-gradient(135deg, #e17055, #d63031);
+  box-shadow: 0 4px 15px rgba(225, 112, 85, 0.3);
+}
+
+.card-drawn-modal.jail .card-drawn-header {
+  background: linear-gradient(135deg, #636e72, #2d3436);
+  box-shadow: 0 4px 15px rgba(99, 110, 114, 0.3);
+}
+
+.card-drawn-modal.go .card-drawn-header {
+  background: linear-gradient(135deg, #fdcb6e, #e17055);
+  box-shadow: 0 4px 15px rgba(253, 203, 110, 0.3);
+}
+
+.card-drawn-header span {
+  font-weight: 900;
+  font-size: 1.15rem;
+  letter-spacing: 1.5px;
+}
+
+.card-drawn-header h3 {
+  font-size: 0.95rem;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.card-drawn-body {
+  padding: 30px 26px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.card-drawn-icon {
+  font-size: 4rem;
+  margin-bottom: 5px;
+  animation: floatCardIcon 3s ease-in-out infinite;
+}
+
+.card-drawn-title {
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #1e272e;
+  margin: 0;
+}
+
+.card-drawn-desc {
+  font-size: 1.1rem;
+  color: #485460;
+  line-height: 1.5;
+  margin: 0 0 10px 0;
+}
+
+.card-drawn-btn {
+  padding: 14px 40px;
+  background: #2ed573;
+  color: #fff;
+  border: none;
+  border-radius: 16px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(46, 213, 115, 0.35);
+  transition: all 0.2s ease;
+}
+
+.card-drawn-btn:hover {
+  background: #26af5f;
+  transform: translateY(-2px);
+}
+
+/* --- 3D KART AÇMA ANİMASYONU VE KLASİK MONOPOLY KART ARKA YÜZÜ --- */
+.card-3d-scene {
+  width: 440px;
+  max-width: 94vw;
+  perspective: 1200px;
+  z-index: 1000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-3d-flipper {
+  width: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 0.9 saniyelik 3D Kart Dönerek Açılma Animasyonu */
+.card-3d-scene.is-flipping .card-3d-flipper {
+  animation: cardDealAndFlip 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.card-3d-scene.flipped-open .card-3d-flipper {
+  transform: rotateY(0deg);
+}
+
+@keyframes cardDealAndFlip {
+  0% {
+    transform: translateY(-80px) scale(0.5) rotateY(180deg) rotateZ(-8deg);
+    opacity: 0;
+  }
+  50% {
+    transform: translateY(10px) scale(1.05) rotateY(90deg) rotateZ(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1) rotateY(0deg) rotateZ(0deg);
+    opacity: 1;
+  }
+}
+
+.card-back-face,
+.card-front-face {
+  backface-visibility: hidden;
+  width: 100%;
+}
+
+.card-back-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 380px;
+  transform: rotateY(180deg);
+  background: linear-gradient(135deg, #1e272e, #2f3542);
+  border: 4px solid #f1c40f;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.7);
+  padding: 30px;
+}
+
+.card-back-pattern {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #f1c40f;
+  border: 2px dashed rgba(241, 196, 15, 0.55);
+  padding: 40px 20px;
+  border-radius: 20px;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+}
+
+.card-back-emblem {
+  font-size: 4.5rem;
+  animation: pulseEmblem 1.5s infinite;
+}
+
+.card-back-title {
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+  margin: 0;
+  text-transform: uppercase;
+  color: #f1c40f;
+}
+
+.card-back-subtitle {
+  font-size: 0.88rem;
+  color: #fff;
+  opacity: 0.85;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+/* === KLASİK MONOPOLY ŞANS ARKA YÜZÜ (TURUNCU) === */
+.card-back-face.chance {
+  background: linear-gradient(135deg, #f39c12, #e67e22, #d35400);
+  border: 5px solid #fffaf0;
+}
+
+.card-back-face.chance .card-back-pattern {
+  border-color: rgba(255, 255, 255, 0.75);
+  color: #ffffff;
+}
+
+.card-back-face.chance .card-back-title {
+  color: #ffffff;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+/* === KLASİK MONOPOLY KAMU FONU ARKA YÜZÜ (ALTIN SARI) === */
+.card-back-face.chest {
+  background: linear-gradient(135deg, #ffeaa7, #fdcb6e, #f1c40f);
+  border: 5px solid #2d3436;
+}
+
+.card-back-face.chest .card-back-pattern {
+  border-color: rgba(45, 52, 54, 0.65);
+  color: #2d3436;
+}
+
+.card-back-face.chest .card-back-title {
+  color: #2d3436;
+  text-shadow: none;
+}
+
+.card-back-face.chest .card-back-subtitle {
+  color: #2d3436;
+  opacity: 0.9;
+}
+
+@keyframes pulseEmblem {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.15); opacity: 1; text-shadow: 0 0 20px rgba(241, 196, 15, 0.8); }
+}
+
+/* === KART ALTINDAKİ BÜYÜK MİKTAR / ÖDEME VEYA PARA AL BANNERI === */
+.card-amount-banner {
+  margin: 16px 0 12px 0;
+  padding: 16px 24px;
+  border-radius: 18px;
+  font-size: 1.5rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  animation: bannerPulse 2s infinite ease-in-out;
+  line-height: 1.25;
+}
+
+.card-amount-banner.reward {
+  background: linear-gradient(135deg, #2ed573, #26af5f);
+  color: #ffffff;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.card-amount-banner.penalty {
+  background: linear-gradient(135deg, #ff4757, #ff6b81);
+  color: #ffffff;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes bannerPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  }
+  50% {
+    transform: scale(1.035);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+  }
+}
+
+
+.card-drawn-btn:hover {
+  background: #26af5f;
+  transform: translateY(-2px);
+}
+
+@keyframes popCardModal {
+  0% { transform: scale(0.7) translateY(20px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes floatCardIcon {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes floatingRollPulse {
+  0% { transform: translateX(-50%) scale(1); box-shadow: 0 10px 30px rgba(46, 213, 115, 0.65); }
+  50% { transform: translateX(-50%) scale(1.06); box-shadow: 0 15px 40px rgba(46, 213, 115, 0.95); }
+  100% { transform: translateX(-50%) scale(1); box-shadow: 0 10px 30px rgba(46, 213, 115, 0.65); }
+}
+
+.floating-roll-btn {
+  animation: floatingRollPulse 1.6s infinite ease-in-out;
+  transition: all 0.2s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.floating-roll-btn:active {
+  transform: translateX(-50%) scale(0.95) !important;
+  background: #26af5f !important;
+}
+
+/* ==========================================
+   MOBILE & TABLET RESPONSIVE UX DESIGN
+   ========================================== */
+@media (max-width: 900px) {
+  /* Oyun Ekranı Düzeni (Mobil & Tablet) */
+  .game-layout {
+    position: relative;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  /* Monopoly Tahta Alanı (Board Area) - Tam Ekran Genişlik */
+  .board-area {
+    width: 100% !important;
+    height: 100% !important;
+    padding: 95px 4px 10px 4px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Yan Menüler (Sidebars) - Mobilde Üstüne Açılan Glass Çekmece (Drawer) */
+  .sidebar:not(.collapsed) {
+    position: absolute !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: min(320px, 86vw) !important;
+    z-index: 500 !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(25px) !important;
+    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.3) !important;
+    overflow-y: auto !important;
+    padding: 20px 15px !important;
+  }
+
+  /* Sağ Aksiyon / Log Menüsü (Drawer) */
+  .sidebar.action-panel:not(.collapsed) {
+    left: auto !important;
+    right: 0 !important;
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  /* Daraltıldığında (Collapsed) Sıfır Genişlik, Sadece Düğmeler Görünür */
+  .sidebar.collapsed {
+    width: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    position: absolute !important;
+    top: 55px !important;
+    z-index: 100 !important;
+  }
+
+  .sidebar.collapsed:not(.action-panel) {
+    left: 0 !important;
+  }
+
+  .sidebar.action-panel.collapsed {
+    right: 0 !important;
+    left: auto !important;
+  }
+
+  /* Aç/Kapat (Toggle) Düğmeleri - Kolay Dokunulabilir Thumb-friendly */
+  .collapse-btn {
+    position: absolute !important;
+    top: 10px !important;
+    right: 12px !important;
+    padding: 9px 14px !important;
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #2f3542 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18) !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    z-index: 510 !important;
+  }
+
+  .sidebar.collapsed .collapse-btn {
+    position: fixed !important;
+    top: 92px !important;
+    padding: 6px 12px !important;
+    font-size: 0.78rem !important;
+    border-radius: 16px !important;
+  }
+
+  .sidebar.collapsed:not(.action-panel) .collapse-btn {
+    left: 8px !important;
+    right: auto !important;
+  }
+
+  .sidebar.action-panel.collapsed .collapse-btn {
+    right: 8px !important;
+    left: auto !important;
+  }
+
+  /* Üst Bilgi Rozeti (Masa İsmi & Ev Sahibi) */
+  .table-info-badge {
+    top: 6px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    padding: 4px 10px !important;
+    font-size: 0.72rem !important;
+    max-width: 98vw !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    z-index: 9999999 !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25) !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 4px !important;
+    pointer-events: auto !important;
+  }
+
+  /* Lobiye Dön / Odadan Ayrıl Butonu */
+  .table-info-badge button {
+    padding: 4px 8px !important;
+    font-size: 0.72rem !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    white-space: nowrap !important;
+  }
+
+  /* Alt Sohbet Çekmecesi (Chat Drawer) */
+  .chat-drawer {
+    width: 100% !important;
+    right: 0 !important;
+    left: 0 !important;
+    height: 60vh !important;
+    border-radius: 20px 20px 0 0 !important;
+  }
+
+  .chat-toggle-btn {
+    bottom: 12px !important;
+    right: 12px !important;
+    padding: 10px 16px !important;
+    font-size: 0.85rem !important;
+    border-radius: 24px !important;
+    z-index: 600 !important;
+  }
+
+  /* Lobi ve Oda Oluşturma Alanı */
+  .lobby-container {
+    width: 95% !important;
+    padding: 18px 12px !important;
+    margin: 10px auto !important;
+  }
+
+  .room-list-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .room-card {
+    padding: 14px !important;
+  }
+
+  /* Giriş / Kayıt Kartı */
+  .login-card {
+    width: 92% !important;
+    max-width: 380px !important;
+    padding: 24px 18px !important;
+  }
+
+  .icon-picker {
+    gap: 8px !important;
+  }
+
+  .icon-btn {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 1.3rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Küçük Akıllı Telefon Ekranları için Ek Optimize */
+  .table-info-badge {
+    font-size: 0.65rem !important;
+    padding: 4px 8px !important;
+  }
+
+  .collapse-btn {
+    padding: 7px 11px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .sidebar.collapsed {
+    top: 48px !important;
+  }
+
+  .sidebar.collapsed .collapse-btn {
+    top: 48px !important;
+  }
+}
+
+/* ================= GÖKYÜZÜ VE BULUTLAR (LOBİ ARKAPLANI) ================= */
+
+.fluffy-cloud {
+  position: fixed;
+  background: #ffffff;
+  border-radius: 100px;
+  box-shadow: 0 10px 30px rgba(0, 119, 182, 0.18);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.92;
+  animation: floatCloudGentle 15s ease-in-out infinite alternate;
+}
+.fluffy-cloud::after,
+.fluffy-cloud::before {
+  content: '';
+  position: absolute;
+  background: #ffffff;
+  z-index: -1;
+}
+.fluffy-cloud::after {
+  width: 65%;
+  height: 130%;
+  top: -50%;
+  left: 15%;
+  border-radius: 50%;
+}
+.fluffy-cloud::before {
+  width: 50%;
+  height: 110%;
+  top: -35%;
+  right: 15%;
+  border-radius: 50%;
+}
+
+@keyframes floatCloudGentle {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(25px) translateY(-10px); }
+  100% { transform: translateX(-15px) translateY(5px); }
+}
+
+.lobby-blob {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.65;
+}
