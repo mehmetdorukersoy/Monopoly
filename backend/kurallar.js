@@ -25,7 +25,7 @@ const VARSAYILAN_KURALLAR = {
   kefaletBedeli: 50,       // Kodesten çıkma bedeli
   kodesMaxTur: 3,          // Kodeste en fazla kaç tur beklenir
   otoparkIkramiyesi: false,// Ev kuralı: vergiler/cezalar ortada birikir, Otopark'a gelen alır
-  acikArtirma: true,       // Resmî kural: pas geçilen mülk açık artırmaya çıkar
+  acikArtirma: false,      // Varsayılan: açık artırma kapalı
   ipotekAcik: true,        // İpotek sistemi açık mı
   hizliOyun: false,        // Resmî "Kısa Oyun": 2'şer tapu dağıtılır, otel için 3 ev
                            // yeter, İLK iflasta oyun biter (en zengin kazanır)
@@ -37,9 +37,9 @@ const VARSAYILAN_KURALLAR = {
 const MODLAR = {
   klasik: {
     ad: 'Klasik Monopoly',
-    aciklama: 'Bildiğin Monopoly: resmî kurallar, açık artırma dahil.',
+    aciklama: 'Bildiğin Monopoly: resmî kurallar, açık artırma kapalı.',
     ikon: '🎩',
-    kurallar: {}
+    kurallar: { acikArtirma: false }
   },
   hizli: {
     ad: 'Hızlı Oyun (Kısa Mod)',

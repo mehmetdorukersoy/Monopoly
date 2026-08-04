@@ -273,7 +273,7 @@ export default function YonetimPaneli({ acik, onKapat }) {
                 </label>
               ))}
               {[
-                ['acikArtirma', '🔨 Açık Artırma (resmî kural)'],
+                ['acikArtirma', '🔨 Açık Artırma (isteğe bağlı)'],
                 ['otoparkIkramiyesi', '🎰 Otopark İkramiyesi (ev kuralı)'],
                 ['tamTurBonusu', '🎯 Başlangıçta Çift Maaş (ev kuralı)'],
                 ['ipotekAcik', '🏦 İpotek Sistemi']

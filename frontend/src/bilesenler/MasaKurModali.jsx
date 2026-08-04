@@ -189,7 +189,7 @@ export default function MasaKurModali({ acik, onKapat, onKuruldu, kurucuAdi }) {
               {sayiAyar('baslangicParasi', '💵 Başlangıç Parası', 100, 10000)}
               {sayiAyar('gecisMaasi', '💰 Geçiş Maaşı (GO)', 0, 2000)}
               {sayiAyar('kefaletBedeli', '🔓 Kodes Kefaleti', 0, 500, 10)}
-              {anahtarAyar('acikArtirma', '🔨 Açık Artırma', 'Pas geçilen mülk müzayedeye çıkar (resmî kural)')}
+              {anahtarAyar('acikArtirma', '🔨 Açık Artırma', 'Pas geçilen mülk müzayedeye çıkar (isteğe bağlı)')}
               {anahtarAyar('otoparkIkramiyesi', '🎰 Otopark İkramiyesi', 'Vergiler ortada birikir, Otopark\'a gelen alır')}
               {anahtarAyar('tamTurBonusu', '🎯 Başlangıçta Çift Maaş', 'Başlangıç karesinin tam üstünde durana maaş 2 katı')}
               {anahtarAyar('ipotekAcik', '🏦 İpotek Sistemi', 'Mülkler bankaya ipotek edilebilir')}

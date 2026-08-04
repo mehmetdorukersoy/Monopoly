@@ -18,7 +18,7 @@ export function SatinAlmaModali({ propertyOffer, gameState, myId, onKapat }) {
   const yeterli = param >= propertyOffer.price;
   const kare = boardData.find(b => b.id === propertyOffer.squareId) || propertyOffer;
   const kira = propertyOffer.rent || kare?.rent;
-  const acikArtirmaVar = gameState?.kurallar?.acikArtirma !== false;
+  const acikArtirmaVar = !!gameState?.kurallar?.acikArtirma;
 
   if (!yeterli) {
     return (
