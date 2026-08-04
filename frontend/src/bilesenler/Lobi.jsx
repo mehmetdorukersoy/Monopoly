@@ -5,6 +5,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { socket } from '../baglanti';
 import { soundManager } from '../utils/soundManager';
+import { bildir } from './Bildirimler';
 
 export default function Lobi({
   currentUser, roomsList, onlineUsersList, chatMessages,
@@ -69,7 +70,14 @@ export default function Lobi({
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
             <h3 style={{ fontSize: '0.98rem', color: '#2f3542', margin: 0, fontWeight: 800 }}>🏠 Açık Oyun Masaları</h3>
             <button
-              onClick={() => { soundManager.playClick(); onMasaKurAc(); }}
+              onClick={() => {
+                soundManager.playClick();
+                if ((currentUser?.username || '').trim().toLowerCase() !== 'memo') {
+                  bildir('👑 Yeni masa kurma yetkisi sadece MEMO kullanıcısında! Diğer oyuncular mevcut masalara katılabilir.', 'hata');
+                  return;
+                }
+                onMasaKurAc();
+              }}
               style={{ background: '#0984e3', color: '#fff', border: 'none', padding: '8px 15px', borderRadius: '10px', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer', boxShadow: '0 2px 6px rgba(9, 132, 227, 0.3)' }}
             >
               ➕ Yeni Masa Kur

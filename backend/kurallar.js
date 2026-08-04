@@ -45,13 +45,19 @@ const MODLAR = {
     ad: 'Hızlı Oyun (Kısa Mod)',
     aciklama: 'Resmî kısa oyun: herkese 2 tapu dağıtılır, otel için 3 ev yeter, ilk iflasta en zengin kazanır. ~30-45 dk.',
     ikon: '⚡',
-    kurallar: { hizliOyun: true, otelEsigi: 4 }
+    kurallar: { hizliOyun: true, otelEsigi: 4, acikArtirma: false }
   },
   otopark: {
     ad: 'Otopark İkramiyeli',
     aciklama: 'Sevilen ev kuralı: vergiler ve cezalar ortada birikir; Ücretsiz Otopark\'a gelen hepsini kapar! Başlangıçta durana da çift maaş.',
     ikon: '💰',
-    kurallar: { otoparkIkramiyesi: true, tamTurBonusu: true }
+    kurallar: { otoparkIkramiyesi: true, tamTurBonusu: true, acikArtirma: false }
+  },
+  zengin: {
+    ad: 'Milyonerler Kulübü (Zengin Modu)',
+    aciklama: 'Yüksek bakiye ve çifte ödüller! $2500 başlangıç parası, $300 geçiş maaşı, Otopark İkramiyesi ve Başlangıçta tam tur çift maaş bonusu açık!',
+    ikon: '👑',
+    kurallar: { baslangicParasi: 2500, gecisMaasi: 300, otoparkIkramiyesi: true, tamTurBonusu: true, acikArtirma: false }
   }
 };
 

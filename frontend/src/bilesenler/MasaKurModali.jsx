@@ -60,14 +60,14 @@ export default function MasaKurModali({ acik, onKapat, onKuruldu, kurucuAdi }) {
 
   const kur = async (e) => {
     e.preventDefault();
-    if (!masaAdi.trim()) return;
+    const gonderilecekAd = masaAdi.trim() || `${kurucuAdi || 'MEMO'}'nun Masası`;
     setGonderiliyor(true);
     try {
       const res = await fetch(`${API_BASE}/api/rooms`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: masaAdi.trim(),
+          name: gonderilecekAd,
           host: kurucuAdi,
           maxPlayers: maxOyuncu,
           mod: seciliMod,

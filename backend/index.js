@@ -80,14 +80,14 @@ app.post('/api/rooms', (req, res) => {
     return res.status(400).json({ success: false, message: 'Masa adı ve kurucu ismi zorunludur!' });
   }
 
-  // Yetki: ayarlara göre 'uyeler' (kayıtlı herkes) veya sadece 'yonetici'.
+  // Yetki: sadece MEMO oda açabilir
   const oturum = kullanicilar.oturumDogrula(token);
-  const yetki = ayarlariOku().masaKurmaYetkisi;
-  if (yetki === 'yonetici' && (!oturum || oturum.role !== 'admin')) {
-    return res.status(403).json({ success: false, message: '👑 Masa kurma yetkisi şu an sadece yöneticilerde.' });
-  }
-  if (yetki === 'uyeler' && !oturum) {
-    return res.status(403).json({ success: false, message: 'Masa kurmak için üye girişi yapmalısınız.' });
+  const kurucuAdi = oturum ? oturum.username : (host || '');
+  if ((kurucuAdi || '').trim().toLowerCase() !== 'memo') {
+    return res.status(403).json({
+      success: false,
+      message: '👑 Masa kurma yetkisi sadece MEMO yöneticisine aittir! Diğer oyuncular sadece mevcut masalara katılabilir.'
+    });
   }
 
   const room = odaYonetimi.odaOlustur({
