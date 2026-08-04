@@ -20,3 +20,12 @@ Tarih: 05 Ağustos 2026
 4. **🔒 Sadece MEMO'ya Özel Masa Kurma Yetkisi**
    - Hem arayüzde hem de sunucu API (`POST /api/rooms`) tarafında güvenlik kontrolü eklendi.
    - Sadece kullanıcı adı `MEMO` / `memo` olan hesap yeni masa açabilir; diğer kullanıcılar yalnızca mevcut masalara katılabilir.
+
+5. **📱 Mobil Zar Atma ve Görünüm İyileştirmeleri (Uçtan Uca Mobil Düzeltme)**
+   - Mobil cihazlarda ve dar ekranlarda yan panel gizlendiğinde zar butonuna ulaşamama sorunu çözüldü.
+   - Sıra oyuncuya geçtiğinde ekranın alt ortasında doğrudan erişilebilir, parlayan **"🎲 ZAR AT"** yüzen butonu eklendi.
+   - 3D Zar animasyonu (`DiceOverlay`) iOS/Android Safari ve Chrome mobil tarayıcılarında taşma veya görünmeme yapmayacak şekilde yüksek `z-index`, `WebkitTransform` ve duyarlı genişliklerle optimize edildi.
+
+6. **🎯 Dinamik Açık Artırma Metin Değişimi**
+   - Masa kurma modalinde "Özel Kurallar" altındaki "Açık Artırma" kutusu işaretlendiğinde (`[x]`) yukarıdaki **Klasik Monopoly** alt metni anında *"Bildiğin Monopoly: resmî kurallar, açık artırma açık."* olarak güncellenir.
+   - İşaret kaldırıldığında (`[ ]`) metin otomatik olarak *"açık artırma kapalı."* haline döner.

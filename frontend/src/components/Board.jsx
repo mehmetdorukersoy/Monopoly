@@ -76,25 +76,31 @@ function DiceOverlay({ diceResult }) {
       top: '50%',
       left: '50%',
       transform: 'translate3d(-50%, -50%, 0)',
-      zIndex: 9999999,
+      WebkitTransform: 'translate3d(-50%, -50%, 0)',
+      zIndex: 99999999,
       pointerEvents: 'none',
       display: 'flex',
       alignItems: 'center',
-      justifyContent: 'center'
+      justifyContent: 'center',
+      width: '92%',
+      maxWidth: '360px'
     }}>
       <div style={{
-        background: 'rgba(15, 23, 42, 0.94)',
+        background: 'rgba(15, 23, 42, 0.96)',
         WebkitBackdropFilter: 'blur(20px)', backdropFilter: 'blur(20px)',
-        padding: '12px 22px',
+        padding: '12px 18px',
         borderRadius: '20px',
         border: '2px solid rgba(255, 255, 255, 0.3)',
         boxShadow: '0 15px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(9, 132, 227, 0.35)',
         display: 'flex',
         alignItems: 'center',
-        gap: '14px',
+        justifyContent: 'center',
+        gap: '12px',
         color: '#fff',
         fontWeight: 800,
-        fontSize: '1rem'
+        fontSize: '1rem',
+        width: '100%',
+        boxSizing: 'border-box'
       }}>
         {/* Gerçek zar görünümü: dönerken die-spin, durunca die-land animasyonu */}
         <div className="dice-pair">
@@ -105,11 +111,11 @@ function DiceOverlay({ diceResult }) {
             <DieFace number={spinning ? randomFace2 : diceResult.dice2} />
           </div>
         </div>
-        <div style={{ textAlign: 'left' }}>
-          <span style={{ color: '#74b9ff', display: 'block', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '1.2px', marginBottom: '2px' }}>
+        <div style={{ textAlign: 'left', minWidth: 0, flex: 1 }}>
+          <span style={{ color: '#74b9ff', display: 'block', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {diceResult.playerName} Attı
           </span>
-          <span style={{ fontSize: '1.15rem', fontWeight: 900 }}>
+          <span style={{ fontSize: '1.05rem', fontWeight: 900, whiteSpace: 'nowrap' }}>
             {spinning ? 'Zarlar Dökülüyor...' : `Toplam: ${diceResult.total} ${diceResult.dice1 === diceResult.dice2 ? '(ÇİFT!)' : ''}`}
           </span>
         </div>

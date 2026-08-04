@@ -292,6 +292,30 @@ export default function OyunEkrani({
         </div>
       </div>
 
+      {/* MOBİL HIZLI ZAR ATMA YÜZEN MENÜSÜ */}
+      {isMyTurn && !propertyOffer && !activePlayer?.inJail && !diceResult && !isRollingOrMoving && (
+        <div style={{ position: 'fixed', bottom: '22px', left: '50%', transform: 'translateX(-50%)', WebkitTransform: 'translateX(-50%)', zIndex: 8900, display: 'flex', justifyContent: 'center', alignItems: 'center', width: '92%', maxWidth: '340px', pointerEvents: 'auto' }}>
+          <button
+            onClick={handleRollDice}
+            style={{
+              width: '100%',
+              background: 'linear-gradient(135deg, #00b894, #00cec9)',
+              color: '#fff',
+              border: '3px solid #ffffff',
+              padding: '14px 20px',
+              borderRadius: '30px',
+              fontSize: '1.25rem',
+              fontWeight: 900,
+              cursor: 'pointer',
+              boxShadow: '0 10px 30px rgba(0, 184, 148, 0.55), 0 0 20px rgba(255, 255, 255, 0.4)',
+              letterSpacing: '1px'
+            }}
+          >
+            🎲 ZAR AT
+          </button>
+        </div>
+      )}
+
       {/* KODESTEN ÇIKIŞ YÜZEN MENÜ */}
       {isMyTurn && !propertyOffer && activePlayer?.inJail && !diceResult && !isRollingOrMoving && (
         <div style={{ position: 'fixed', bottom: '25px', left: '50%', transform: 'translateX(-50%)', zIndex: 8900, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '12px', width: '94%', maxWidth: '560px', background: 'rgba(15, 23, 42, 0.9)', WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)', padding: '14px 18px', borderRadius: '24px', border: '2px solid rgba(255, 255, 255, 0.15)', boxShadow: '0 15px 40px rgba(0,0,0,0.6)' }}>

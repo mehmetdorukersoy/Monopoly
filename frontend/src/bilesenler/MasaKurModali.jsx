@@ -133,34 +133,43 @@ export default function MasaKurModali({ acik, onKapat, onKuruldu, kurucuAdi }) {
         <div>
           <label style={{ display: 'block', fontSize: '0.86rem', fontWeight: 700, color: '#485460', marginBottom: '8px' }}>Oyun Modu:</label>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {modlar?.modlar ? Object.entries(modlar.modlar).map(([anahtar, mod]) => (
-              <button
-                key={anahtar}
-                type="button"
-                onClick={() => { soundManager.playClick(); setSeciliMod(anahtar); }}
-                style={{
-                  textAlign: 'left',
-                  background: seciliMod === anahtar ? 'rgba(9, 132, 227, 0.1)' : '#f8f9fa',
-                  border: seciliMod === anahtar ? '2px solid #0984e3' : '2px solid #e9ecef',
-                  borderRadius: '14px',
-                  padding: '10px 14px',
-                  cursor: 'pointer',
-                  color: '#2f3542',
-                  boxShadow: 'none',
-                  display: 'flex',
-                  gap: '10px',
-                  alignItems: 'flex-start',
-                  fontSize: '0.9rem'
-                }}
-              >
-                <span style={{ fontSize: '1.5rem', lineHeight: 1 }}>{mod.ikon}</span>
-                <span style={{ flex: 1 }}>
-                  <strong style={{ display: 'block', fontSize: '0.95rem' }}>{mod.ad}</strong>
-                  <span style={{ fontSize: '0.78rem', color: '#57606f', fontWeight: 500, lineHeight: 1.35, display: 'block', marginTop: '2px' }}>{mod.aciklama}</span>
-                </span>
-                {seciliMod === anahtar && <span style={{ color: '#0984e3', fontWeight: 900 }}>✓</span>}
-              </button>
-            )) : <div style={{ color: '#a4b0be', fontSize: '0.85rem' }}>Modlar yükleniyor...</div>}
+            {modlar?.modlar ? Object.entries(modlar.modlar).map(([anahtar, mod]) => {
+              let aciklamaMetni = mod.aciklama;
+              if (anahtar === 'klasik') {
+                const acikArtirmaAktif = ozelAcik && ozelKurallar.acikArtirma !== undefined
+                  ? !!ozelKurallar.acikArtirma
+                  : !!mod.kurallar?.acikArtirma;
+                aciklamaMetni = `Bildiğin Monopoly: resmî kurallar, açık artırma ${acikArtirmaAktif ? 'açık' : 'kapalı'}.`;
+              }
+              return (
+                <button
+                  key={anahtar}
+                  type="button"
+                  onClick={() => { soundManager.playClick(); setSeciliMod(anahtar); }}
+                  style={{
+                    textAlign: 'left',
+                    background: seciliMod === anahtar ? 'rgba(9, 132, 227, 0.1)' : '#f8f9fa',
+                    border: seciliMod === anahtar ? '2px solid #0984e3' : '2px solid #e9ecef',
+                    borderRadius: '14px',
+                    padding: '10px 14px',
+                    cursor: 'pointer',
+                    color: '#2f3542',
+                    boxShadow: 'none',
+                    display: 'flex',
+                    gap: '10px',
+                    alignItems: 'flex-start',
+                    fontSize: '0.9rem'
+                  }}
+                >
+                  <span style={{ fontSize: '1.5rem', lineHeight: 1 }}>{mod.ikon}</span>
+                  <span style={{ flex: 1 }}>
+                    <strong style={{ display: 'block', fontSize: '0.95rem' }}>{mod.ad}</strong>
+                    <span style={{ fontSize: '0.78rem', color: '#57606f', fontWeight: 500, lineHeight: 1.35, display: 'block', marginTop: '2px' }}>{aciklamaMetni}</span>
+                  </span>
+                  {seciliMod === anahtar && <span style={{ color: '#0984e3', fontWeight: 900 }}>✓</span>}
+                </button>
+              );
+            }) : <div style={{ color: '#a4b0be', fontSize: '0.85rem' }}>Modlar yükleniyor...</div>}
           </div>
         </div>
 
