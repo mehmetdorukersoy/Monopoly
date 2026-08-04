@@ -1,0 +1,8 @@
+# Kabuk betikleri sunucuda (Linux) calisir. Satir sonlari mutlaka LF olmali;
+# CRLF ile kaydedilirlerse sunucuda "bad interpreter" / "\r: command not found"
+# hatasi verirler. Windows'ta duzenlense bile depoda LF olarak tutulurlar.
+*.sh        text eol=lf
+.cpanel.yml text eol=lf
+
+# Windows betikleri ise CRLF kalmali.
+*.bat       text eol=crlf

@@ -1,0 +1,7 @@
+---
+# cPanel "Git Version Control" yayin tarifi.
+# Depoya bir guncelleme islendiginde cPanel buradaki komutlari calistirir.
+# Isin tamami deploy.sh icindedir; boylece yayin adimlari da surum takibinde olur.
+deployment:
+  tasks:
+    - /bin/bash "$HOME/repositories/Monopoly/deploy.sh"

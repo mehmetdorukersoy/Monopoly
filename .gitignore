@@ -14,6 +14,11 @@ logs/
 .env
 .env.local
 
+# Oyuncu ve kayitli oyun verileri — kisisel bilgi icerir, depoya girmemeli.
+# (.env.production kasten haric tutuldu: gizli bilgi icermez, derleme icin gerekli.)
+backend/users.json
+backend/saved_games.json
+
 # OS
 .DS_Store
 Thumbs.db

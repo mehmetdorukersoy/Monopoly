@@ -77,6 +77,21 @@ app.post('/api/login', (req, res) => {
 });
 
 const server = http.createServer(app);
+
+// Site geçici olarak kullanıcı dizininden (örn. .../~kullanici/) servis edilirse
+// gelen adreslerin başında bu önek bulunur. Öneki, socket.io dahil hiçbir dinleyici
+// görmeden temizliyoruz; böylece uygulama her iki adreste de aynı şekilde çalışır.
+// Kendi alan adına geçildiğinde bu blok hiçbir şeyi etkilemez (böyle bir yol gelmez).
+const emitOriginal = server.emit.bind(server);
+server.emit = (event, ...args) => {
+  if (event === 'request' || event === 'upgrade') {
+    const req = args[0];
+    const match = req && req.url && req.url.match(/^\/~[^/]+(\/.*)?$/);
+    if (match) req.url = match[1] || '/';
+  }
+  return emitOriginal(event, ...args);
+};
+
 const io = new Server(server, {
   cors: {
     origin: '*',
@@ -1516,6 +1531,25 @@ io.on('connection', (socket) => {
     });
   });
 });
+
+// ==========================================
+// ARAYÜZÜ (React build) AYNI SUNUCUDAN SERVİS ET
+// Yayında arayüz ve API tek adresten çalışır; böylece CORS ve HTTPS
+// "karışık içerik" (mixed content) sorunları hiç doğmaz.
+// Geliştirmede public klasörü olmadığı için bu blok devreye girmez.
+// ==========================================
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+if (fs.existsSync(PUBLIC_DIR)) {
+  app.use(express.static(PUBLIC_DIR));
+
+  // React Router adresleri (örn. /oyun) tarayıcıda doğrudan açıldığında da index.html dönmeli.
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    if (req.path.startsWith('/api/') || req.path.startsWith('/socket.io')) return next();
+    res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+  });
+}
 
 const PORT = process.env.PORT || 3001;
 server.listen(PORT, () => {

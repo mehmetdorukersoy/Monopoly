@@ -5,9 +5,22 @@ import { boardData } from './boardData';
 import { soundManager } from './utils/soundManager';
 import './index.css';
 
-// Aynı ağdaki (Wi-Fi/modem) diğer bilgisayarlardan veya telefonlardan bağlanabilmek için dinamik IP kullanımı
-const BACKEND_URL = `${window.location.protocol}//${window.location.hostname}:3001`;
-const socket = io(BACKEND_URL);
+// Sunucu adresi:
+//  - Yayında (build): arayüz ile sunucu aynı adresten servis edildiği için boş kalır,
+//    istekler /api/... şeklinde göreli gider. Böylece HTTPS'te karışık içerik sorunu olmaz.
+//  - Geliştirmede (npm run dev): sunucu 3001 portunda ayrı çalışır. Dinamik IP sayesinde
+//    aynı Wi-Fi'daki diğer bilgisayar ve telefonlar da bağlanabilir.
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? `${window.location.protocol}//${window.location.hostname}:3001`;
+
+// Sayfanın servis edildiği taban yol: kökte "" , alt yolda "/~kullanici" gibi.
+// Sunucuya giden istekler de bu tabana göre yollanır.
+const APP_BASE = new URL('.', document.baseURI).pathname.replace(/\/$/, '');
+const API_BASE = BACKEND_URL || APP_BASE;
+// Taşıma türü socket.io'nun kendi sırasına bırakıldı: önce polling ile bağlanır,
+// ardından WebSocket'e yükseltmeyi kendi dener. Yayındaki sunucu (LiteSpeed) şu an
+// yükseltmeyi tamamlamadığı için bağlantı polling'de kalıyor; sıra tabanlı bir oyun
+// için bu yeterli. Sunucu ileride WebSocket'i düzgün desteklerse kendiliğinden geçer.
+const socket = io(BACKEND_URL || undefined, { path: `${APP_BASE}/socket.io` });
 
 // Oyuncuların seçebileceği piyon simgeleri (Klasik ve Eğlenceli Monopoly Piyonları)
 const ICONS = [
@@ -107,7 +120,7 @@ function App() {
     if (inGame) return;
     const fetchRooms = async () => {
       try {
-        const res = await fetch(`${BACKEND_URL}/api/rooms`);
+        const res = await fetch(`${API_BASE}/api/rooms`);
         const data = await res.json();
         if (data.success) {
           setRoomsList(data.rooms);
@@ -315,7 +328,7 @@ function App() {
     }
     setAuthLoading(true);
     try {
-      const res = await fetch(`${BACKEND_URL}/api/login`, {
+      const res = await fetch(`${API_BASE}/api/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: usernameInput, password: passwordInput })
@@ -346,7 +359,7 @@ function App() {
     }
     setAuthLoading(true);
     try {
-      const res = await fetch(`${BACKEND_URL}/api/register`, {
+      const res = await fetch(`${API_BASE}/api/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: usernameInput, password: passwordInput, icon: selectedIcon })
@@ -389,7 +402,7 @@ function App() {
     e.preventDefault();
     if (!newRoomName.trim()) return;
     try {
-      const res = await fetch(`${BACKEND_URL}/api/rooms`, {
+      const res = await fetch(`${API_BASE}/api/rooms`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -443,7 +456,7 @@ function App() {
     setRoomsList((prev) => prev.filter((r) => r.id !== roomId));
     setConfirmRoomKillId(null);
     try {
-      const res = await fetch(`${BACKEND_URL}/api/rooms/${roomId}`, { method: 'DELETE' });
+      const res = await fetch(`${API_BASE}/api/rooms/${roomId}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
         socket.emit('kill_room', { roomId });
