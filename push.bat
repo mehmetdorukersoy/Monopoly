@@ -13,6 +13,7 @@ rem  Gonderdikten sonra sunucu yeni surumu kendisi alip yayina alir.
 rem ===========================================================================
 
 cd /d "%~dp0"
+set "PATH=C:\Program Files\Git\cmd;%PATH%"
 
 set "MESAJ=%~1"
 if not defined MESAJ set /p "MESAJ=Commit mesaji: "
@@ -57,9 +58,11 @@ goto :son
 :hata
 echo.
 echo ISLEM BASARISIZ - yukaridaki hata mesajina bakin.
+pause
 endlocal
 exit /b 1
 
 :son
+pause
 endlocal
 exit /b 0
