@@ -294,7 +294,7 @@ export default function OyunEkrani({
 
       {/* MOBİL HIZLI ZAR ATMA YÜZEN MENÜSÜ */}
       {isMyTurn && !propertyOffer && !activePlayer?.inJail && !diceResult && !isRollingOrMoving && (
-        <div style={{ position: 'fixed', bottom: '22px', left: '50%', transform: 'translateX(-50%)', WebkitTransform: 'translateX(-50%)', zIndex: 8900, display: 'flex', justifyContent: 'center', alignItems: 'center', width: '92%', maxWidth: '340px', pointerEvents: 'auto' }}>
+        <div className="mobile-only-floating-bar" style={{ position: 'fixed', bottom: '22px', left: '50%', transform: 'translateX(-50%)', WebkitTransform: 'translateX(-50%)', zIndex: 8900, display: 'flex', justifyContent: 'center', alignItems: 'center', width: '92%', maxWidth: '340px', pointerEvents: 'auto' }}>
           <button
             onClick={handleRollDice}
             style={{
@@ -318,7 +318,7 @@ export default function OyunEkrani({
 
       {/* KODESTEN ÇIKIŞ YÜZEN MENÜ */}
       {isMyTurn && !propertyOffer && activePlayer?.inJail && !diceResult && !isRollingOrMoving && (
-        <div style={{ position: 'fixed', bottom: '25px', left: '50%', transform: 'translateX(-50%)', zIndex: 8900, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '12px', width: '94%', maxWidth: '560px', background: 'rgba(15, 23, 42, 0.9)', WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)', padding: '14px 18px', borderRadius: '24px', border: '2px solid rgba(255, 255, 255, 0.15)', boxShadow: '0 15px 40px rgba(0,0,0,0.6)' }}>
+        <div className="mobile-only-floating-bar" style={{ position: 'fixed', bottom: '25px', left: '50%', transform: 'translateX(-50%)', zIndex: 8900, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '12px', width: '94%', maxWidth: '560px', background: 'rgba(15, 23, 42, 0.9)', WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)', padding: '14px 18px', borderRadius: '24px', border: '2px solid rgba(255, 255, 255, 0.15)', boxShadow: '0 15px 40px rgba(0,0,0,0.6)' }}>
           <button
             onClick={() => { soundManager.playCoin(); socket.emit('pay_jail_fine'); }}
             style={{ flex: '1 1 200px', background: 'linear-gradient(135deg, #e84118, #c23616)', color: '#fff', border: '2px solid #fff', padding: '13px 16px', borderRadius: '16px', fontSize: '1rem', fontWeight: 900, cursor: 'pointer', boxShadow: '0 6px 20px rgba(232, 65, 24, 0.5)' }}
@@ -333,6 +333,36 @@ export default function OyunEkrani({
           </button>
         </div>
       )}
+
+      {/* MOBİL HIZLI MAL VARLIĞI YÜZEN BUTONU — Ev/otel yükseltmesi için yan menüyü açmaya gerek kalmaz */}
+      <button
+        className="mobile-only-floating-bar"
+        onClick={() => { soundManager.playClick(); onMalvarligiAc(); }}
+        style={{
+          position: 'fixed',
+          bottom: '22px',
+          right: '16px',
+          zIndex: 8800,
+          width: '56px',
+          height: '56px',
+          borderRadius: '50%',
+          background: 'linear-gradient(135deg, #6c5ce7, #a29bfe)',
+          color: '#fff',
+          border: '3px solid rgba(255,255,255,0.6)',
+          fontSize: '1.5rem',
+          fontWeight: 900,
+          cursor: 'pointer',
+          boxShadow: '0 8px 25px rgba(108, 92, 231, 0.55), 0 0 15px rgba(162, 155, 254, 0.3)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 0,
+          pointerEvents: 'auto'
+        }}
+        title="Tapu & Bina Yönetimi — Ev/Otel Kur"
+      >
+        🏘️
+      </button>
     </div>
   );
 }

@@ -1355,3 +1355,11 @@ input[type="number"] {
   text-align: center;
   margin-bottom: 0;
 }
+
+/* Tahtanın altındaki yüzen hızlı aksiyon barı sadece mobilde görünür, PC / Masaüstünde gizlenir */
+@media (min-width: 901px) {
+  .mobile-only-floating-bar {
+    display: none !important;
+  }
+}
+

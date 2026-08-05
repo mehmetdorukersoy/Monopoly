@@ -520,6 +520,8 @@
   .property-popup-card {
     width: 96% !important;
     max-width: 330px !important;
+    max-height: 85vh !important;
+    overflow-y: auto !important;
   }
   .property-popup-header {
     padding: 10px 8px !important;
