@@ -208,8 +208,8 @@ function bagla(io, socket) {
     // butonuna bastığında sıra otomatik olarak sonraki oyuncuya geçer.
     let oyuncu = gs.players[gs.turnIndex];
     if (oyuncu && oyuncu.online === false &&
-        (Date.now() - (oyuncu.disconnectTime || 0) > 45000) &&
-        gs.players.some(p => p.online !== false)) {
+      (Date.now() - (oyuncu.disconnectTime || 0) > 45000) &&
+      gs.players.some(p => p.online !== false)) {
       log(room, `⏭️ ${oyuncu.name} çevrimdışı olduğu için sırası atlandı.`);
       sirayiIlerlet(room);
       oyuncu = gs.players[gs.turnIndex];
@@ -691,8 +691,8 @@ function bagla(io, socket) {
 
     // Teklif veren tek kişi kaldıysa veya kimse kalmadıysa bitir.
     if (gs.auction.participants.length === 0 ||
-        (gs.auction.participants.length === 1 && gs.auction.highestBidder &&
-         gs.auction.participants[0] === gs.auction.highestBidder)) {
+      (gs.auction.participants.length === 1 && gs.auction.highestBidder &&
+        gs.auction.participants[0] === gs.auction.highestBidder)) {
       muzayedeBitir(room);
     }
   });

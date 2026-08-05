@@ -129,6 +129,40 @@ function hizliOyunTapulariDagit(gameState, oyuncu) {
   return verilenler;
 }
 
+// Tam Set Başlangıç Modu: masaya oturan oyuncuya bankadan rastgele N (1, 2 veya 3) tam renk seti verilir.
+function tamSetTapulariDagit(gameState, oyuncu) {
+  if (!gameState.kurallar || !gameState.kurallar.tamSetModu || gameState.basladi) return [];
+  const hedefSetSayisi = Math.min(3, Math.max(1, gameState.kurallar.tamSetSayisi || 1));
+  const sahipliIdler = new Set(gameState.players.flatMap(p => p.properties || []));
+
+  // Renk gruplarını bul (sadece property tipi ve color değeri olanlar)
+  const tumRenkler = [...new Set(boardData.filter(k => k.type === 'property' && k.color).map(k => k.color))];
+
+  // Tamamen sahipsiz olan renk gruplarını filtrele
+  const musaitRenkler = tumRenkler.filter(renk => {
+    const renkKareleri = boardData.filter(k => k.type === 'property' && k.color === renk);
+    return renkKareleri.every(k => !sahipliIdler.has(k.id));
+  });
+
+  const verilenSetler = [];
+  for (let i = 0; i < hedefSetSayisi && musaitRenkler.length > 0; i++) {
+    const secilenIndex = Math.floor(Math.random() * musaitRenkler.length);
+    const secilenRenk = musaitRenkler.splice(secilenIndex, 1)[0];
+    const kareler = boardData.filter(k => k.type === 'property' && k.color === secilenRenk);
+
+    kareler.forEach(kare => {
+      if (!oyuncu.properties.includes(kare.id)) {
+        oyuncu.properties.push(kare.id);
+        sahipliIdler.add(kare.id);
+      }
+    });
+
+    verilenSetler.push({ color: secilenRenk, kareler });
+  }
+
+  return verilenSetler;
+}
+
 // =============================================================================
 // ŞANS ve KAMU FONU desteleri. Kart nesnesi:
 //  { title, desc, icon, amountText, para: +/-sayı | null, hedef: kareId | null,

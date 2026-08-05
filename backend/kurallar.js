@@ -29,6 +29,8 @@ const VARSAYILAN_KURALLAR = {
   ipotekAcik: true,        // İpotek sistemi açık mı
   hizliOyun: false,        // Resmî "Kısa Oyun": 2'şer tapu dağıtılır, otel için 3 ev
                            // yeter, İLK iflasta oyun biter (en zengin kazanır)
+  tamSetModu: false,       // Oyun başında herkese tam renk seti (tekel) dağıtma modu
+  tamSetSayisi: 1,         // Dağıtılacak tam set sayısı (1, 2 veya 3)
   otelEsigi: 5,            // Kaçıncı bina seviyesi OTEL sayılır (kısa oyunda 4)
   maxOyuncu: 4
 };
@@ -40,6 +42,18 @@ const MODLAR = {
     aciklama: 'Bildiğin Monopoly: resmî kurallar, açık artırma kapalı.',
     ikon: '🎩',
     kurallar: { acikArtirma: false }
+  },
+  tamset: {
+    ad: 'Tam Set Başlangıç Modu',
+    aciklama: 'Her oyuncu oyun başında rastgele 1, 2 veya 3 tam renk seti (tekel) alarak başlar ve kıyasıya rekabet hızla başlar!',
+    ikon: '🏰',
+    kurallar: { tamSetModu: true, tamSetSayisi: 1, acikArtirma: false }
+  },
+  tamset2: {
+    ad: 'Double Full‑Set Başlangıç Modu',
+    aciklama: 'Her oyuncuya rastgele 2 tam renk seti (tekel) dağıtılır, ardından klasik kurallar ile devam eder.',
+    ikon: '🂠',
+    kurallar: { tamSetModu: true, tamSetSayisi: 2, acikArtirma: false }
   },
   hizli: {
     ad: 'Hızlı Oyun (Kısa Mod)',
@@ -131,6 +145,8 @@ function kurallariOlustur(modAdi, ozelKurallar) {
     acikArtirma: !!birlesik.acikArtirma,
     ipotekAcik: !!birlesik.ipotekAcik,
     hizliOyun: !!birlesik.hizliOyun,
+    tamSetModu: !!birlesik.tamSetModu,
+    tamSetSayisi: sinirla(birlesik.tamSetSayisi, 1, 3, 1),
     otelEsigi: birlesik.hizliOyun ? 4 : 5,
     maxOyuncu: sinirla(birlesik.maxOyuncu, 2, 6, taban.maxOyuncu)
   };
