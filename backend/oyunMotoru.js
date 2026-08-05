@@ -214,5 +214,6 @@ module.exports = {
   kiraHesapla,
   servetHesapla,
   hizliOyunTapulariDagit,
+  tamSetTapulariDagit,
   kartCek
 };

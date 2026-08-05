@@ -94,6 +94,13 @@ function bagla(io, socket) {
       if (dagitilanlar.length > 0) {
         log(hedefOda, `⚡ Hızlı oyun: ${yeni.name} oyuncusuna banka ${dagitilanlar.map(k => k.name).join(' ve ')} tapularını dağıttı!`);
       }
+
+      // Tam Set modu: oyun başlamadıysa tam renk setleri dağıt.
+      const setler = oyunMotoru.tamSetTapulariDagit(gs, yeni);
+      if (setler.length > 0) {
+        const setAciklama = setler.map(s => s.kareler.map(k => k.name).join(', ')).join(' | ');
+        log(hedefOda, `🏰 Tam Set: ${yeni.name} oyuncusuna ${setler.length} tam renk seti dağıtıldı! (${setAciklama})`);
+      }
     }
 
     lobiSoketleri.odaBilgisiGuncelle(io, socket.id, hedefOda.id);
