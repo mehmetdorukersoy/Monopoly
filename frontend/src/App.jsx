@@ -175,7 +175,7 @@ function App() {
 
     const onCardDrawn = (card) => {
       const simdi = Date.now();
-      if (simdi - lastCardTimeRef.current < 1500) return; // çift açılmayı önle
+      if (simdi - lastCardTimeRef.current < 400) return; // çift açılmayı önle
       lastCardTimeRef.current = simdi;
       const delay = isAnimatingRef.current ? (cardDelayRef.current || 2600) : 0;
       setTimeout(() => {

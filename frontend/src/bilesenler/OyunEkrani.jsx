@@ -4,7 +4,7 @@
 // =============================================================================
 import { useState, useRef } from 'react';
 import { socket } from '../baglanti';
-import Board from '../components/Board';
+import Board, { DiceOverlay } from '../components/Board';
 import { boardData } from '../boardData';
 import { soundManager } from '../utils/soundManager';
 
@@ -51,6 +51,7 @@ export default function OyunEkrani({
   const isMyTurn = activePlayer && activePlayer.id === socket.id;
   const kurallar = gameState?.kurallar;
   const otelEsigi = kurallar?.otelEsigi || 5;
+  const benimAdim = gameState?.players?.find(p => p.id === socket.id)?.name || '';
 
   const lastRollClickRef = useRef(0);
   const handleRollDice = (e) => {
@@ -160,7 +161,30 @@ export default function OyunEkrani({
                   {p.inJail ? <span style={{ color: '#e84118', fontWeight: 800 }}> [👮 KODESTE]</span> : ''}
                   {p.online === false ? <span style={{ color: '#a4b0be', fontWeight: 700, fontSize: '0.78rem' }}> ⚪ çevrimdışı</span> : ''}
                 </div>
-                <div className="player-money">${p.money}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div className="player-money">${p.money}</div>
+                  {/* Oyuncu atma butonu: sadece masa kurucusu (host) görür, kendisi hariç */}
+                  {p.id !== socket.id && benimAdim && gameState?.roomInfo?.host &&
+                    benimAdim.toLowerCase() === gameState.roomInfo.host.toLowerCase() && (
+                    <button
+                      title={`${p.name} oyuncusunu masadan at`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.confirm(`${p.name} oyuncusunu masadan atmak istediğinize emin misiniz?`)) {
+                          socket.emit('kick_player', { playerId: p.id });
+                        }
+                      }}
+                      style={{
+                        background: 'rgba(214, 48, 49, 0.12)', color: '#d63031', border: '1.5px solid #d63031',
+                        width: '26px', height: '26px', borderRadius: '50%', fontSize: '0.72rem', fontWeight: 900,
+                        cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        padding: 0, flexShrink: 0, boxShadow: 'none'
+                      }}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
               </div>
 
               {p.properties && p.properties.length > 0 && (
@@ -226,6 +250,9 @@ export default function OyunEkrani({
           myId={socket.id}
         />
       </div>
+
+      {/* ZAR OVERLAY — .board-area dışında render edilir; overflow:hidden kırpmasına takılmaz */}
+      <DiceOverlay diceResult={diceResult} />
 
       {/* SAĞ PANEL: Aksiyonlar ve Geçmiş */}
       <div className={`sidebar action-panel glass-panel ${!rightOpen ? 'collapsed' : ''}`}>

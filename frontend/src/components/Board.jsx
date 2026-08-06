@@ -41,7 +41,8 @@ function DieFace({ number }) {
 }
 
 // Şık Yüzen Zar Bildirim Efekti (Ekranı Küçültmeyen / Şekil Bozmayan 2D HUD Katman)
-function DiceOverlay({ diceResult }) {
+// DiceOverlay, Board dışında render edilmeli (.board-area overflow:hidden mobilde kırpar).
+export function DiceOverlay({ diceResult }) {
   const [spinning, setSpinning] = useState(true);
   const [randomFace1, setRandomFace1] = useState(1);
   const [randomFace2, setRandomFace2] = useState(1);
@@ -634,9 +635,6 @@ export default function Board({ players, diceResult, gameState, socket, myId }) 
         );
       })}
     </div>
-
-      {/* 3D Dönen Zar Alanı (Ekran üzerinde sabit ve ızgaradan bağımsız katman) */}
-      <DiceOverlay diceResult={diceResult} />
 
       {/* Tapu/Arsa Detay Kartı (Ekran üzerinde sabit ve ızgaradan bağımsız katman) */}
       {activeSquare && !diceResult && (

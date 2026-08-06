@@ -963,6 +963,48 @@ function bagla(io, socket) {
   });
 
   // ---------------------------------------------------------------------------
+  // OYUNCU AT — Masa kurucusu veya yönetici (MEMO), bir oyuncuyu masadan atar.
+  // ---------------------------------------------------------------------------
+  socket.on('kick_player', (data) => {
+    const room = odaYonetimi.odaBul(socket);
+    if (!room) return;
+    const hedefId = data && data.playerId;
+    if (!hedefId) return;
+
+    // Yetki kontrolü: sadece masa kurucusu veya admin yapabilir.
+    const yetkili = socket.rol === 'admin' ||
+      (socket.kullaniciAdi && socket.kullaniciAdi.toLowerCase() === (room.host || '').toLowerCase());
+    if (!yetkili) {
+      socket.emit('action_log', '⚠️ Oyuncu atma yetkisi sadece masa kurucusu veya yöneticiye aittir.');
+      return;
+    }
+
+    // Kendini atamaz.
+    if (hedefId === socket.id) {
+      socket.emit('action_log', '⚠️ Kendinizi atamazsınız.');
+      return;
+    }
+
+    const hedef = room.gameState.players.find(p => p.id === hedefId);
+    if (!hedef) return;
+
+    // Hedef oyuncuya bildir.
+    io.to(hedefId).emit('room_killed', `👮 ${socket.kullaniciAdi || 'Yönetici'} sizi masadan attı.`);
+
+    // Socket'i odadan çıkar.
+    const hedefSocket = io.sockets.sockets.get(hedefId);
+    if (hedefSocket) {
+      hedefSocket.leave(room.id);
+      delete hedefSocket.roomId;
+      lobiSoketleri.odaBilgisiGuncelle(io, hedefId, null);
+    }
+
+    // oyuncuyuKaldir tüm temizliği yapar (tapular, teklifler, sıra düzeltme vb.)
+    odaYonetimi.oyuncuyuKaldir(room, hedefId,
+      `👮 ${hedef.icon || ''} ${hedef.name}, ${socket.kullaniciAdi || 'yönetici'} tarafından masadan atıldı.`);
+  });
+
+  // ---------------------------------------------------------------------------
   // İFLAS — oyun sonunu da burada yakalarız.
   // ---------------------------------------------------------------------------
   socket.on('declare_bankruptcy', () => {
