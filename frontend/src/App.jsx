@@ -28,6 +28,7 @@ import {
   SatinAlmaModali, OdemeModali, KartModali, BankaBildirimi,
   KurallarModali, IkonSecmeModali, MalvarligiModali, DavetModali, OnayModali
 } from './bilesenler/OyunModallari';
+import TapularModali from './bilesenler/TapularModali';
 
 function App() {
   // ---- Oyun durumu ----
@@ -64,6 +65,9 @@ function App() {
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showIconSelector, setShowIconSelector] = useState(false);
   const [showAssetManager, setShowAssetManager] = useState(false);
+  const [showTapular, setShowTapular] = useState(false);
+  const [sohbetAcik, setSohbetAcik] = useState(false);
+  const [okunmamisMesaj, setOkunmamisMesaj] = useState(0);
   const [showMasaKur, setShowMasaKur] = useState(false);
   const [showProfil, setShowProfil] = useState(false);
   const [showYonetim, setShowYonetim] = useState(false);
@@ -226,6 +230,14 @@ function App() {
     const onBankrupt = () => {
       setInGame(false);
       setGameState(null);
+      setPropertyOffer(null);
+      setActivePaymentModal(null);
+      setAuctionState(null);
+      setDrawnCard(null);
+      setShowAssetManager(false);
+      setShowTapular(false);
+      setSohbetAcik(false);
+      setLogs([]);
       bildir('İflas ettiniz ve oyundan çekildiniz. Ana salona dönüyorsunuz.', 'bilgi');
     };
     const onOnlineUsers = (list) => setOnlineUsersList(list);
@@ -342,6 +354,19 @@ function App() {
         setInGame(false);
         setGameState(null);
         setLogs([]);
+      }
+    });
+  };
+
+  const iflasIste = () => {
+    setOnay({
+      baslik: 'İFLAS ETMEK İSTİYOR MUSUNUZ?',
+      mesaj: 'İflas ederseniz tüm tapularınız alacaklıya (veya bankaya) devredilir ve bu oyundan çekilirsiniz. Bu işlem geri alınamaz.',
+      onaylaMetni: '💥 Evet, İflas Et',
+      islem: () => {
+        setOnay(null);
+        soundManager.playClick();
+        socket.emit('declare_bankruptcy');
       }
     });
   };
@@ -473,6 +498,10 @@ function App() {
         onIkonSec={() => setShowIconSelector(true)}
         onKurallarAc={() => setShowRulesModal(true)}
         onMalvarligiAc={() => setShowAssetManager(true)}
+        onTapularAc={() => setShowTapular(true)}
+        onIflasIstegi={iflasIste}
+        onSohbetToggle={() => setSohbetAcik(prev => !prev)}
+        okunmamisMesaj={okunmamisMesaj}
       />
 
       {/* Oyun modalları — zar ekrandayken açılmazlar (animasyon sırası) */}
@@ -491,6 +520,7 @@ function App() {
           myId={socket.id}
           onKapat={() => setActivePaymentModal(null)}
           onMalvarligiAc={() => setShowAssetManager(true)}
+          onIflasIstegi={iflasIste}
         />
       )}
       {!diceResult && <KartModali drawnCard={drawnCard} cardFlipping={cardFlipping} onKapat={() => { setDrawnCard(null); setCardFlipping(false); }} />}
@@ -499,6 +529,7 @@ function App() {
       <KurallarModali acik={showRulesModal} onKapat={() => setShowRulesModal(false)} kurallar={gameState?.kurallar} />
       <IkonSecmeModali acik={showIconSelector} onKapat={() => setShowIconSelector(false)} onSecildi={ikonSecildi} />
       <MalvarligiModali acik={showAssetManager} onKapat={() => setShowAssetManager(false)} gameState={gameState} myId={socket.id} />
+      <TapularModali acik={showTapular} onKapat={() => setShowTapular(false)} gameState={gameState} myId={socket.id} />
       <DavetModali
         pendingInvite={pendingInvite}
         onKabul={() => masayaKatil(pendingInvite.roomId)}
@@ -522,7 +553,12 @@ function App() {
         onOnay={() => onay?.islem()}
         onVazgec={() => setOnay(null)}
       />
-      <SohbetCekmecesi chatMessages={chatMessages} />
+      <SohbetCekmecesi
+        chatMessages={chatMessages}
+        acikProp={sohbetAcik}
+        onAcikDegistir={setSohbetAcik}
+        onOkunmamisDegistir={setOkunmamisMesaj}
+      />
       <SurumRozeti />
       <Bildirimler />
     </>

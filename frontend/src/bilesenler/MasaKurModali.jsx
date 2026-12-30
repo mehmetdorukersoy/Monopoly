@@ -208,12 +208,12 @@ export default function MasaKurModali({ acik, onKapat, onKuruldu, kurucuAdi }) {
 
         <button
           type="submit"
-          disabled={gonderiliyor || !masaAdi.trim()}
+          disabled={gonderiliyor}
           style={{
             background: 'linear-gradient(135deg, #00cec9, #0984e3)',
             color: '#fff', border: 'none', padding: '14px', borderRadius: '14px',
             fontWeight: 900, fontSize: '1.02rem', cursor: 'pointer', width: '100%',
-            opacity: (!masaAdi.trim() || gonderiliyor) ? 0.6 : 1
+            opacity: gonderiliyor ? 0.6 : 1
           }}
         >
           {gonderiliyor ? 'MASA KURULUYOR...' : '🚀 MASAYI AÇ VE OTUR'}

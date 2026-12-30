@@ -1076,7 +1076,7 @@ button:active {
   .board-area {
     width: 100% !important;
     height: 100% !important;
-    padding: 95px 4px 10px 4px !important;
+    padding: 78px 4px 134px 4px !important;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1142,11 +1142,7 @@ button:active {
   }
 
   .sidebar.collapsed .collapse-btn {
-    position: fixed !important;
-    top: 92px !important;
-    padding: 6px 12px !important;
-    font-size: 0.78rem !important;
-    border-radius: 16px !important;
+    display: none !important;
   }
 
   .sidebar.collapsed:not(.action-panel) .collapse-btn {
@@ -1189,21 +1185,24 @@ button:active {
   }
 
   /* Alt Sohbet Çekmecesi (Chat Drawer) */
+  .chat-drawer-container {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 8px !important;
+    left: 8px !important;
+    z-index: 9950 !important;
+    pointer-events: none;
+  }
+
   .chat-drawer {
     width: 100% !important;
-    right: 0 !important;
-    left: 0 !important;
-    height: 60vh !important;
-    border-radius: 20px 20px 0 0 !important;
+    height: min(52vh, 360px) !important;
+    border-radius: 18px !important;
+    margin-bottom: 0 !important;
+    pointer-events: auto;
   }
 
   .chat-toggle-btn {
-    bottom: 12px !important;
-    right: 12px !important;
-    padding: 10px 16px !important;
-    font-size: 0.85rem !important;
-    border-radius: 24px !important;
-    z-index: 600 !important;
+    display: none !important;
   }
 
   /* Lobi ve Oda Oluşturma Alanı */
@@ -1257,7 +1256,7 @@ button:active {
   }
 
   .sidebar.collapsed .collapse-btn {
-    top: 48px !important;
+    display: none !important;
   }
 }
 
@@ -1360,6 +1359,136 @@ input[type="number"] {
 @media (min-width: 901px) {
   .mobile-only-floating-bar {
     display: none !important;
+  }
+}
+
+/* Mobil Alt Kontrol Çubuğu (ZAR AT + 5 Hızlı Tuş) */
+.mobile-bottom-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8900;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px;
+  pointer-events: none;
+}
+
+.mobile-dock-roll-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #00b894, #00cec9);
+  color: #fff;
+  border: 2.5px solid #ffffff;
+  padding: 12px 18px;
+  border-radius: 22px;
+  font-size: 1.15rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 184, 148, 0.5);
+  letter-spacing: 0.8px;
+  pointer-events: auto;
+}
+
+.mobile-dock-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.88);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  padding: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+}
+
+.mobile-dock-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: none;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-dock-icon {
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+
+.mobile-dock-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.mobile-dock-badge {
+  position: absolute;
+  top: -5px;
+  right: 2px;
+  background: #ff4757;
+  color: #fff;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  font-size: 0.66rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.dock-pulse {
+  animation: dockUpgradePulse 1.8s infinite ease-in-out;
+}
+
+@keyframes dockUpgradePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 206, 201, 0.7); }
+  50% { box-shadow: 0 0 0 6px rgba(0, 206, 201, 0); }
+}
+
+@media (max-width: 900px) {
+  .bank-tx-toast {
+    bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 90vw !important;
+    max-width: 340px !important;
+  }
+  .sidebar:not(.collapsed) {
+    z-index: 99999995 !important;
+  }
+  .sidebar:not(.collapsed) .collapse-btn {
+    z-index: 99999998 !important;
+  }
+  .rozet-masaustu {
+    display: none !important;
+  }
+  .board-area {
+    padding: 72px 4px 128px 4px !important;
+  }
+  .monopoly-board-grid {
+    margin-top: 8px !important;
+    max-height: calc(100dvh - 208px) !important;
+    width: min(96vw, calc(100dvh - 208px)) !important;
+    height: min(96vw, calc(100dvh - 208px)) !important;
   }
 }
 

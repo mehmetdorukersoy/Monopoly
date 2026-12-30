@@ -1,17 +1,27 @@
 // =============================================================================
 // OYUN İÇİ SOHBET ÇEKMECESİ — masa sohbeti + okunmamış mesaj rozeti.
+// Masaüstünde sağ altta kendi düğmesiyle açılır; mobilde alt kontrol çubuğu
+// üzerinden (kontrollü prop'larla) açılıp kapanır, üst üste binme olmaz.
 // =============================================================================
 import { useState, useEffect, useRef } from 'react';
 import { socket } from '../baglanti';
 
-export default function SohbetCekmecesi({ chatMessages }) {
-  const [acik, setAcik] = useState(false);
+export default function SohbetCekmecesi({ chatMessages, acikProp, onAcikDegistir, onOkunmamisDegistir }) {
+  const [icAcik, setIcAcik] = useState(false);
   const [mesajMetni, setMesajMetni] = useState('');
   const [okunanSayisi, setOkunanSayisi] = useState(0);
   const kutu = useRef(null);
 
+  const kontrollu = typeof acikProp === 'boolean' && typeof onAcikDegistir === 'function';
+  const acik = kontrollu ? acikProp : icAcik;
+  const setAcik = (deger) => {
+    const yeni = typeof deger === 'function' ? deger(acik) : deger;
+    if (kontrollu) onAcikDegistir(yeni);
+    else setIcAcik(yeni);
+  };
+
   const odaMesajlari = chatMessages.filter(m => m.scope === 'room');
-  const okunmamis = acik ? 0 : odaMesajlari.length - okunanSayisi;
+  const okunmamis = acik ? 0 : Math.max(0, odaMesajlari.length - okunanSayisi);
 
   // Çekmece açıkken gelen mesajlar okunmuş sayılır ve en alta kaydırılır.
   useEffect(() => {
@@ -20,6 +30,12 @@ export default function SohbetCekmecesi({ chatMessages }) {
       if (kutu.current) kutu.current.scrollTop = kutu.current.scrollHeight;
     }
   }, [acik, odaMesajlari.length]);
+
+  useEffect(() => {
+    if (typeof onOkunmamisDegistir === 'function') {
+      onOkunmamisDegistir(okunmamis);
+    }
+  }, [okunmamis, onOkunmamisDegistir]);
 
   const gonder = (e) => {
     e.preventDefault();

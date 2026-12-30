@@ -126,7 +126,7 @@ export function SatinAlmaModali({ propertyOffer, gameState, myId, onKapat }) {
 // ---------------------------------------------------------------------------
 // 2) ÖDEME MODALI (kira / vergi / ceza — tıklayarak ödenir)
 // ---------------------------------------------------------------------------
-export function OdemeModali({ activePaymentModal, gameState, myId, onKapat, onMalvarligiAc }) {
+export function OdemeModali({ activePaymentModal, gameState, myId, onKapat, onMalvarligiAc, onIflasIstegi }) {
   if (!activePaymentModal || activePaymentModal.playerId !== myId) return null;
 
   const ben = gameState?.players?.find(p => p.id === myId);
@@ -203,7 +203,11 @@ export function OdemeModali({ activePaymentModal, gameState, myId, onKapat, onMa
 
             {yetmiyor && (
               <button
-                onClick={() => { soundManager.playClick(); socket.emit('declare_bankruptcy'); }}
+                onClick={() => {
+                  soundManager.playClick();
+                  if (onIflasIstegi) onIflasIstegi();
+                  else socket.emit('declare_bankruptcy');
+                }}
                 style={{ background: 'rgba(235, 77, 75, 0.15)', border: '1.5px solid #eb4d4b', color: '#eb4d4b', padding: '12px 20px', fontSize: '0.92rem', width: '100%', cursor: 'pointer', borderRadius: '12px', fontWeight: 700, boxShadow: 'none' }}
               >
                 💥 PARAM YETMİYOR / İFLAS ET (OYUNDAN ÇEKİL)
@@ -332,6 +336,7 @@ export function KurallarModali({ acik, onKapat, kurallar }) {
             {kurallar.acikArtirma ? ' Açık artırma AÇIK.' : ' Açık artırma kapalı.'}
             {kurallar.otoparkIkramiyesi ? ' 🎰 Otopark İkramiyesi modu: vergiler ortada birikir, Otopark\'a gelen alır!' : ''}
             {kurallar.hizliOyun ? ' ⚡ Hızlı oyun: 2\'şer tapu dağıtıldı, otel için 3 ev yeter, İLK iflasta en zengin kazanır!' : ''}
+            {kurallar.tamSetModu ? ` 🏰 Tam Set Modu: her oyuncu oyuna rastgele ${kurallar.tamSetSayisi || 1} tam renk seti ile başlar!` : ''}
             {kurallar.tamTurBonusu ? ' 🎯 Başlangıç\'ın tam üstünde durana çift maaş!' : ''}</>)}
           {madde('#00b894', '💰 1. BAŞLANGIÇ, MAAŞ & AMAÇ',
             <>Her oyuncu oyuna belirlenen bakiye ile başlar. Başlangıç (GO) noktasından her geçişte bankadan maaş alınır. Amaç: en çok varlığa sahip olmak ve rakipleri iflas ettirmek.</>)}
@@ -402,129 +407,335 @@ export function IkonSecmeModali({ acik, onKapat, onSecildi }) {
 }
 
 // ---------------------------------------------------------------------------
-// 7) MALVARLIĞI YÖNETİM MODALI (ev kur/sat, ipotek, tapu sat)
+// 7) MALVARLIĞI YÖNETİM MODALI (Tam Set yükseltme + ev kur/sat, ipotek, satış)
 // ---------------------------------------------------------------------------
+const RENK_BASLIKLARI = {
+  '#8b4513': 'Kahverengi Set',
+  '#87ceeb': 'Açık Mavi Set',
+  '#ff69b4': 'Pembe Set',
+  '#ffa500': 'Turuncu Set',
+  '#ff0000': 'Kırmızı Set',
+  '#ffff00': 'Sarı Set',
+  '#008000': 'Yeşil Set',
+  '#00008b': 'Lacivert Set'
+};
+
 export function MalvarligiModali({ acik, onKapat, gameState, myId }) {
   if (!acik) return null;
 
   const ben = gameState?.players?.find(p => p.id === myId);
+  const para = ben?.money || 0;
   const tapularim = boardData.filter(k => ben && ben.properties && ben.properties.includes(k.id));
   const otelEsigi = gameState?.kurallar?.otelEsigi || 5;
   const ipotekAcik = gameState?.kurallar?.ipotekAcik !== false;
 
-  const btn = (renk, golge) => ({
-    background: renk, color: '#fff', border: 'none', padding: '8px 12px',
-    borderRadius: '10px', fontWeight: 800, fontSize: '0.8rem', cursor: 'pointer',
-    boxShadow: golge || 'none'
+  const btn = (renk, golge, pasif = false) => ({
+    background: pasif ? '#cfd8dc' : renk,
+    color: pasif ? '#636e72' : '#fff',
+    border: 'none',
+    padding: '9px 12px',
+    borderRadius: '10px',
+    fontWeight: 800,
+    fontSize: '0.8rem',
+    cursor: pasif ? 'not-allowed' : 'pointer',
+    boxShadow: pasif ? 'none' : (golge || 'none'),
+    opacity: pasif ? 0.85 : 1
   });
+
+  // Oyuncunun sahip olduğu tam renk setleri
+  const tamSetler = [...new Set(tapularim.filter(k => k.type === 'property' && k.color).map(k => k.color))]
+    .map(renk => {
+      const grupKareleri = boardData.filter(s => s.type === 'property' && s.color === renk);
+      const tamam = grupKareleri.length > 0 && grupKareleri.every(s => ben?.properties?.includes(s.id));
+      if (!tamam) return null;
+      const ipotekVar = grupKareleri.some(s => gameState?.mortgaged?.[s.id]);
+      const evSayilari = grupKareleri.map(s => (gameState?.houses?.[s.id]) || 0);
+      const minEv = Math.min(...evSayilari);
+      const maxEv = Math.max(...evSayilari);
+      const hepsiOtel = grupKareleri.every(s => ((gameState?.houses?.[s.id]) || 0) >= otelEsigi);
+      const grupBedel = grupKareleri.reduce((t, s) => t + (s.housePrice || 100), 0);
+      return { renk, kareler: grupKareleri, ipotekVar, minEv, maxEv, hepsiOtel, grupBedel };
+    })
+    .filter(Boolean);
 
   return (
     <div
       onClick={onKapat}
-      style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(15, 23, 42, 0.88)', WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)', zIndex: 99999999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
+      style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(15, 23, 42, 0.88)', WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)', zIndex: 99999999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '12px' }}
     >
       <div
-        style={{ background: '#fff', padding: '24px', borderRadius: '24px', maxWidth: '640px', width: '100%', maxHeight: '88vh', overflowY: 'auto', boxShadow: '0 25px 60px rgba(0,0,0,0.6)', border: '2px solid rgba(0,0,0,0.08)' }}
+        style={{ background: '#fff', borderRadius: '22px', maxWidth: '640px', width: '100%', maxHeight: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 25px 60px rgba(0,0,0,0.6)', border: '2px solid rgba(0,0,0,0.08)' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #f1f2f6', paddingBottom: '14px', marginBottom: '16px', gap: '10px', flexWrap: 'wrap' }}>
-          <div>
-            <h3 style={{ margin: 0, color: '#2f3542', fontSize: '1.3rem', fontWeight: 900 }}>🏘️ TAPU &amp; BİNA YÖNETİMİ</h3>
-            <div style={{ fontSize: '0.82rem', color: '#57606f', marginTop: '4px' }}>
-              Ev/otel kur, sat, ipotek et veya tapunu bankaya sat
+        {/* SABİT ÜST BAŞLIK */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px', background: 'linear-gradient(135deg, #00b894, #00cec9)', color: '#fff', gap: '10px', flexShrink: 0 }}>
+          <div style={{ minWidth: 0 }}>
+            <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 900 }}>🏗️ TAPU &amp; BİNA YÜKSELTME</h3>
+            <div style={{ fontSize: '0.75rem', opacity: 0.92, marginTop: '2px', fontWeight: 600 }}>
+              {tamSetler.length > 0 ? `${tamSetler.length} tam setin var — ev/otel kurabilirsin!` : 'Tam set yapınca burada ev/otel dikebilirsin'}
             </div>
           </div>
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '0.74rem', color: '#747d8c', fontWeight: 700 }}>NAKİT KASANIZ</div>
-            <div style={{ fontSize: '1.4rem', color: '#2ed573', fontWeight: 900 }}>${ben?.money || 0}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+            <div style={{ textAlign: 'right', background: 'rgba(255,255,255,0.2)', padding: '5px 10px', borderRadius: '12px' }}>
+              <div style={{ fontSize: '0.62rem', fontWeight: 700, opacity: 0.9 }}>NAKİT</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 900 }}>${para}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => { soundManager.playClick(); onKapat(); }}
+              style={{ background: 'rgba(255,255,255,0.22)', color: '#fff', border: '1px solid rgba(255,255,255,0.45)', width: '36px', height: '36px', borderRadius: '50%', fontSize: '1.15rem', fontWeight: 900, cursor: 'pointer', padding: 0, boxShadow: 'none' }}
+              aria-label="Kapat"
+            >
+              ✕
+            </button>
           </div>
         </div>
 
-        {tapularim.length === 0 ? (
-          <div style={{ padding: '30px', textAlign: 'center', color: '#a4b0be', fontWeight: 700, fontSize: '1rem' }}>
-            Henüz sahip olduğunuz bir tapu bulunmuyor.
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {tapularim.map(kare => {
-              const tamSet = kare.color && boardData
-                .filter(s => s.type === 'property' && s.color === kare.color)
-                .every(s => ben?.properties?.includes(s.id));
-              const evSayisi = (tamSet && gameState?.houses && gameState.houses[kare.id]) || 0;
-              const ipotekli = (gameState?.mortgaged && gameState.mortgaged[kare.id]) || false;
-              const ipotekBedeli = Math.round(kare.price * 0.5);
-              const ipotekKaldirma = Math.round(kare.price * 0.5 * 1.1);
-              const evSatisBedeli = Math.round((kare.housePrice || 100) * 0.5);
+        {/* KAYDIRILABİLİR İÇERİK */}
+        <div style={{ padding: '14px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {/* BÖLÜM 1: TAM SET YÜKSELTME KARTLARI */}
+          {tamSetler.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#00a87e', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+                👑 Tam Setlerim — Hızlı Yükselt
+              </div>
+              {tamSetler.map(set => {
+                const sari = set.renk === '#ffff00';
+                const topluAlabilir = !set.ipotekVar && !set.hepsiOtel && para >= set.grupBedel;
+                const birEvFiyati = set.kareler[0]?.housePrice || 100;
+                return (
+                  <div
+                    key={set.renk}
+                    style={{
+                      borderRadius: '16px',
+                      border: `2px solid ${set.renk}`,
+                      overflow: 'hidden',
+                      background: '#fff',
+                      boxShadow: '0 4px 14px rgba(0,0,0,0.08)'
+                    }}
+                  >
+                    <div style={{
+                      background: set.renk,
+                      color: sari ? '#2f3542' : '#fff',
+                      padding: '10px 12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px',
+                      flexWrap: 'wrap'
+                    }}>
+                      <div>
+                        <div style={{ fontWeight: 900, fontSize: '0.94rem' }}>
+                          👑 {RENK_BASLIKLARI[set.renk] || 'Tam Set'}
+                        </div>
+                        <div style={{ fontSize: '0.72rem', opacity: sari ? 0.85 : 0.92, fontWeight: 700 }}>
+                          Ev başı ${birEvFiyati} · Otel için {otelEsigi} seviye
+                        </div>
+                      </div>
+                      {!set.hepsiOtel && !set.ipotekVar && (
+                        <button
+                          type="button"
+                          disabled={!topluAlabilir}
+                          onClick={() => { soundManager.playCoin(); socket.emit('upgrade_color_group', { color: set.renk }); }}
+                          style={{
+                            background: topluAlabilir ? (sari ? '#2f3542' : 'rgba(255,255,255,0.95)') : 'rgba(0,0,0,0.2)',
+                            color: topluAlabilir ? (sari ? '#fff' : '#2f3542') : 'rgba(255,255,255,0.85)',
+                            border: 'none',
+                            padding: '8px 12px',
+                            borderRadius: '10px',
+                            fontWeight: 900,
+                            fontSize: '0.78rem',
+                            cursor: topluAlabilir ? 'pointer' : 'not-allowed',
+                            boxShadow: 'none'
+                          }}
+                        >
+                          ✨ Gruba +1 Ev (${set.grupBedel})
+                        </button>
+                      )}
+                    </div>
 
-              return (
-                <div
-                  key={kare.id}
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    padding: '13px 15px', background: ipotekli ? '#fff5f5' : '#f8f9fa',
-                    borderRadius: '16px', border: ipotekli ? '2px dashed #feb2b2' : '1px solid #dfe4ea',
-                    gap: '12px', flexWrap: 'wrap'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    {kare.color && <div style={{ width: '20px', height: '36px', borderRadius: '6px', backgroundColor: kare.color, boxShadow: '0 2px 5px rgba(0,0,0,0.2)' }} />}
-                    <div>
-                      <div style={{ fontWeight: 800, fontSize: '0.98rem', color: '#2f3542' }}>
-                        {kare.name}
-                        {ipotekli && <span style={{ color: '#d63031', fontSize: '0.72rem', marginLeft: '8px', background: '#ffeaa7', padding: '2px 8px', borderRadius: '6px', fontWeight: 800 }}>⚠️ İPOTEKLİ</span>}
+                    {set.ipotekVar && (
+                      <div style={{ background: '#fff5f5', color: '#c0392b', padding: '8px 12px', fontSize: '0.78rem', fontWeight: 700, borderBottom: '1px solid #feb2b2' }}>
+                        ⚠️ Bu grupta ipotekli arsa var. Ev/otel kurmak için önce aşağıdan ipoteği kaldırın.
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: '#747d8c', marginTop: '2px' }}>
-                        Bedel: <strong>${kare.price}</strong>
-                        {tamSet && <span> | Bina: <strong>{evSayisi >= otelEsigi ? '🏨 Otel' : `${evSayisi} Ev`}</strong></span>}
-                      </div>
+                    )}
+
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      {set.kareler.map((kare, idx) => {
+                        const ev = (gameState?.houses?.[kare.id]) || 0;
+                        const evBedel = kare.housePrice || 100;
+                        const otel = ev >= otelEsigi;
+                        const esitKurabilir = ev <= set.minEv;
+                        const kurabilir = !set.ipotekVar && !otel && esitKurabilir && para >= evBedel;
+                        const satabilir = ev > 0 && ev >= set.maxEv;
+                        const kiraDizi = Array.isArray(kare.rent) ? kare.rent : [];
+                        const mevcutKira = otel
+                          ? (kiraDizi[5] ?? '-')
+                          : ev > 0
+                            ? (kiraDizi[Math.min(ev, 4)] ?? '-')
+                            : ((kiraDizi[0] ?? 0) * 2);
+                        const sonrakiKira = otel
+                          ? null
+                          : (ev + 1 >= otelEsigi ? kiraDizi[5] : kiraDizi[Math.min(ev + 1, 4)]);
+                        const evSatisBedeli = Math.round(evBedel * 0.5);
+
+                        return (
+                          <div
+                            key={kare.id}
+                            style={{
+                              padding: '10px 12px',
+                              borderTop: idx > 0 ? '1px solid #f1f2f6' : 'none',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '8px'
+                            }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                              <div>
+                                <div style={{ fontWeight: 900, fontSize: '0.94rem', color: '#2f3542' }}>{kare.name}</div>
+                                <div style={{ fontSize: '0.75rem', color: '#57606f', fontWeight: 600 }}>
+                                  Şu an kira: <strong style={{ color: '#2f3542' }}>${mevcutKira}</strong>
+                                  {sonrakiKira != null && <span> → Sonraki: <strong style={{ color: '#00a87e' }}>${sonrakiKira}</strong></span>}
+                                </div>
+                              </div>
+                              <div style={{
+                                padding: '4px 9px',
+                                borderRadius: '999px',
+                                background: otel ? '#ffeaa7' : (ev > 0 ? '#dff9fb' : '#f1f2f6'),
+                                color: otel ? '#b7791f' : (ev > 0 ? '#00a87e' : '#747d8c'),
+                                fontWeight: 900,
+                                fontSize: '0.78rem',
+                                whiteSpace: 'nowrap'
+                              }}>
+                                {otel ? '🏨 OTEL' : (ev > 0 ? `${'🏠'.repeat(Math.min(ev, 4))} (${ev})` : 'Arsa (2x)')}
+                              </div>
+                            </div>
+
+                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                              {!otel ? (
+                                <button
+                                  type="button"
+                                  disabled={!kurabilir}
+                                  onClick={() => { soundManager.playCoin(); socket.emit('upgrade_property', { squareId: kare.id }); }}
+                                  style={{ ...btn('linear-gradient(135deg, #00b894, #00cec9)', '0 3px 10px rgba(0,184,148,0.3)', !kurabilir), flex: '1 1 150px' }}
+                                >
+                                  {set.ipotekVar
+                                    ? '🔒 İpotek var'
+                                    : !esitKurabilir
+                                      ? '⚖️ Önce diğerine kur'
+                                      : para < evBedel
+                                        ? `💸 Yetersiz ($${evBedel})`
+                                        : (ev + 1 >= otelEsigi ? `🏨 OTEL DİK ($${evBedel})` : `🏗️ +1 Ev Kur ($${evBedel})`)}
+                                </button>
+                              ) : (
+                                <div style={{ flex: '1 1 150px', textAlign: 'center', padding: '8px', borderRadius: '10px', background: '#fff9db', color: '#b7791f', fontWeight: 800, fontSize: '0.78rem' }}>
+                                  ✅ Maksimum Seviye
+                                </div>
+                              )}
+                              {ev > 0 && (
+                                <button
+                                  type="button"
+                                  disabled={!satabilir}
+                                  onClick={() => { soundManager.playCoin(); socket.emit('downgrade_property', { squareId: kare.id }); }}
+                                  style={{ ...btn('#e17055', null, !satabilir), flex: '0 0 auto' }}
+                                  title={satabilir ? '1 bina sat' : 'Önce en çok evi olan arsadan satın'}
+                                >
+                                  -1 Ev (+${evSatisBedeli})
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
+                );
+              })}
+            </div>
+          )}
 
-                  <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
-                    {tamSet && !ipotekli && evSayisi < otelEsigi && (
-                      <>
-                        <button style={btn('linear-gradient(135deg, #00b894, #00cec9)', '0 3px 8px rgba(0,184,148,0.3)')} onClick={() => { soundManager.playCoin(); socket.emit('upgrade_property', { squareId: kare.id }); }}>
-                          🏗️ +1 Ev (${kare.housePrice || 100})
+          {/* BÖLÜM 2: TÜM TAPULAR (İpotek & Satış) */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#57606f', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+              📋 Tüm Tapularım ({tapularim.length})
+            </div>
+
+            {tapularim.length === 0 ? (
+              <div style={{ padding: '24px', textAlign: 'center', color: '#a4b0be', fontWeight: 700, fontSize: '0.94rem', background: '#f8f9fa', borderRadius: '14px' }}>
+                Henüz sahip olduğunuz bir tapu bulunmuyor.
+              </div>
+            ) : (
+              tapularim.map(kare => {
+                const tamSet = kare.color && boardData
+                  .filter(s => s.type === 'property' && s.color === kare.color)
+                  .every(s => ben?.properties?.includes(s.id));
+                const evSayisi = (tamSet && gameState?.houses && gameState.houses[kare.id]) || 0;
+                const ipotekli = (gameState?.mortgaged && gameState.mortgaged[kare.id]) || false;
+                const ipotekBedeli = Math.round(kare.price * 0.5);
+                const ipotekKaldirma = Math.round(kare.price * 0.5 * 1.1);
+
+                return (
+                  <div
+                    key={kare.id}
+                    style={{
+                      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                      padding: '11px 13px', background: ipotekli ? '#fff5f5' : '#f8f9fa',
+                      borderRadius: '14px', border: ipotekli ? '2px dashed #feb2b2' : '1px solid #dfe4ea',
+                      gap: '10px', flexWrap: 'wrap'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div style={{ width: '16px', height: '34px', borderRadius: '6px', backgroundColor: kare.color || '#0984e3', boxShadow: '0 2px 5px rgba(0,0,0,0.18)', flexShrink: 0 }} />
+                      <div>
+                        <div style={{ fontWeight: 800, fontSize: '0.94rem', color: '#2f3542' }}>
+                          {kare.name}
+                          {ipotekli && <span style={{ color: '#d63031', fontSize: '0.68rem', marginLeft: '6px', background: '#ffeaa7', padding: '2px 6px', borderRadius: '6px', fontWeight: 800 }}>İPOTEKLİ</span>}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', color: '#747d8c', marginTop: '1px' }}>
+                          Bedel: <strong>${kare.price}</strong>
+                          {tamSet && <span> | <strong>{evSayisi >= otelEsigi ? '🏨 Otel' : `${evSayisi} Ev`}</strong></span>}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      {evSayisi === 0 && !ipotekli && ipotekAcik && (
+                        <button style={btn('linear-gradient(135deg, #636e72, #95a5a6)')} onClick={() => { soundManager.playCoin(); socket.emit('mortgage_property', { squareId: kare.id }); }}>
+                          🏦 İpotek (+${ipotekBedeli})
                         </button>
-                        <button style={btn('linear-gradient(135deg, #0984e3, #74b9ff)', '0 3px 8px rgba(9,132,227,0.3)')} onClick={() => { soundManager.playCoin(); socket.emit('upgrade_color_group', { color: kare.color }); }}>
-                          ✨ Gruba 1'er Ev
+                      )}
+                      {ipotekli && (
+                        <button
+                          disabled={para < ipotekKaldirma}
+                          style={btn('linear-gradient(135deg, #0984e3, #74b9ff)', null, para < ipotekKaldirma)}
+                          onClick={() => { soundManager.playCoin(); socket.emit('unmortgage_property', { squareId: kare.id }); }}
+                        >
+                          🔓 Kaldır (${ipotekKaldirma})
                         </button>
-                      </>
-                    )}
-                    {evSayisi > 0 && (
-                      <button style={btn('#e17055')} onClick={() => { soundManager.playCoin(); socket.emit('downgrade_property', { squareId: kare.id }); }}>
-                        🏠 1 Ev Sat (+${evSatisBedeli})
-                      </button>
-                    )}
-                    {evSayisi === 0 && !ipotekli && ipotekAcik && (
-                      <button style={btn('linear-gradient(135deg, #636e72, #b2bec3)')} onClick={() => { soundManager.playCoin(); socket.emit('mortgage_property', { squareId: kare.id }); }}>
-                        🏦 İpotek Et (+${ipotekBedeli})
-                      </button>
-                    )}
-                    {ipotekli && (
-                      <button style={btn('linear-gradient(135deg, #0984e3, #74b9ff)')} onClick={() => { soundManager.playCoin(); socket.emit('unmortgage_property', { squareId: kare.id }); }}>
-                        🔓 İpoteği Kaldır (${ipotekKaldirma})
-                      </button>
-                    )}
-                    {evSayisi === 0 && !ipotekli && (
-                      <button style={btn('#d63031')} onClick={() => { soundManager.playCoin(); socket.emit('sell_property_to_bank', { squareId: kare.id }); }}>
-                        💰 Bankaya Sat (+${ipotekBedeli})
-                      </button>
-                    )}
+                      )}
+                      {evSayisi === 0 && !ipotekli && (
+                        <button style={btn('#d63031')} onClick={() => { soundManager.playCoin(); socket.emit('sell_property_to_bank', { squareId: kare.id }); }}>
+                          💰 Sat (+${ipotekBedeli})
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
-        )}
+        </div>
 
-        <button
-          type="button"
-          onClick={onKapat}
-          style={{ marginTop: '20px', background: 'linear-gradient(135deg, #2ed573, #26de81)', color: '#fff', border: 'none', padding: '14px', borderRadius: '14px', fontWeight: 900, fontSize: '1rem', cursor: 'pointer', width: '100%', boxShadow: '0 8px 20px rgba(46, 213, 115, 0.4)' }}
-        >
-          ✔ Yönetimi Kapat
-        </button>
+        {/* SABİT ALT KAPAT */}
+        <div style={{ padding: '10px 14px', borderTop: '1px solid #eceff4', background: '#f8fafc', flexShrink: 0 }}>
+          <button
+            type="button"
+            onClick={onKapat}
+            style={{ background: 'linear-gradient(135deg, #2ed573, #26de81)', color: '#fff', border: 'none', padding: '12px', borderRadius: '12px', fontWeight: 900, fontSize: '0.96rem', cursor: 'pointer', width: '100%', boxShadow: '0 6px 16px rgba(46, 213, 115, 0.35)' }}
+          >
+            ✔ Yönetimi Kapat
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -568,7 +779,7 @@ export function DavetModali({ pendingInvite, onKabul, onRed }) {
 export function OnayModali({ acik, baslik, mesaj, onaylaMetni, onOnay, onVazgec }) {
   if (!acik) return null;
   return (
-    <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(15, 23, 42, 0.9)', zIndex: 10000025, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+    <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(15, 23, 42, 0.9)', zIndex: 200000000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
       <div style={{ background: 'linear-gradient(135deg, #2d3436, #1e272e)', width: '90%', maxWidth: '460px', borderRadius: '24px', padding: '28px', boxShadow: '0 25px 60px rgba(0,0,0,0.7)', border: '2px solid #e17055', textAlign: 'center', color: '#fff' }}>
         <div style={{ fontSize: '3.2rem', marginBottom: '10px' }}>⚠️</div>
         <h2 style={{ margin: '0 0 12px 0', fontSize: '1.3rem', fontWeight: 900, color: '#ff7675' }}>{baslik}</h2>

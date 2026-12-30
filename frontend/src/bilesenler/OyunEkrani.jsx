@@ -28,9 +28,21 @@ const tamSetMi = (tapular, renk) => {
   return renkKareleri.length > 0 && renkKareleri.every(k => tapular.includes(k.id));
 };
 
+const modRozeti = (mod) => {
+  switch (mod) {
+    case 'hizli': return { etiket: '⚡ Hızlı', bg: '#ffeaa7', renk: '#2f3542' };
+    case 'tamset': return { etiket: '🏰 Tam Set', bg: '#dfe6e9', renk: '#2d3436' };
+    case 'tamset2': return { etiket: '🂠 2x Tam Set', bg: '#e0c3fc', renk: '#2d3436' };
+    case 'otopark': return { etiket: '🎰 Otopark', bg: '#dff9fb', renk: '#2f3542' };
+    case 'zengin': return { etiket: '👑 Zengin', bg: '#fff3cd', renk: '#7a5200' };
+    default: return null;
+  }
+};
+
 export default function OyunEkrani({
   gameState, diceResult, logs, isRollingOrMoving, propertyOffer, auctionState,
-  isMuted, volume, onSesAyar, onLobiyeDon, onMasaKapat, onIkonSec, onKurallarAc, onMalvarligiAc
+  isMuted, volume, onSesAyar, onLobiyeDon, onMasaKapat, onIkonSec, onKurallarAc,
+  onMalvarligiAc, onTapularAc, onIflasIstegi, onSohbetToggle, okunmamisMesaj = 0
 }) {
   const [leftOpen, setLeftOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth > 900);
   const [rightOpen, setRightOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth > 900);
@@ -51,7 +63,25 @@ export default function OyunEkrani({
   const isMyTurn = activePlayer && activePlayer.id === socket.id;
   const kurallar = gameState?.kurallar;
   const otelEsigi = kurallar?.otelEsigi || 5;
-  const benimAdim = gameState?.players?.find(p => p.id === socket.id)?.name || '';
+  const ben = gameState?.players?.find(p => p.id === socket.id);
+  const benimAdim = ben?.name || '';
+
+  // Oyuncunun sahip olduğu tam renk setleri ve yükseltilebilir set sayısı
+  const benimRenkler = [...new Set(
+    (ben?.properties || [])
+      .map(id => boardData.find(k => k.id === id))
+      .filter(k => k && k.type === 'property' && k.color)
+      .map(k => k.color)
+  )];
+  const tamSetSayisi = benimRenkler.filter(renk => tamSetMi(ben?.properties, renk)).length;
+  const yukseltilebilirSetSayisi = benimRenkler.filter(renk => {
+    if (!tamSetMi(ben?.properties, renk)) return false;
+    const grup = boardData.filter(k => k.type === 'property' && k.color === renk);
+    if (grup.some(k => gameState?.mortgaged?.[k.id])) return false;
+    const evFiyati = grup[0]?.housePrice || 100;
+    const otelDegil = grup.some(k => (gameState?.houses?.[k.id] || 0) < otelEsigi);
+    return otelDegil && (ben?.money || 0) >= evFiyati;
+  }).length;
 
   const lastRollClickRef = useRef(0);
   const handleRollDice = (e) => {
@@ -82,11 +112,15 @@ export default function OyunEkrani({
         color: '#2f3542', flexWrap: 'wrap', maxWidth: 'min(94vw, 820px)', pointerEvents: 'auto'
       }}>
         <span>🏠 <strong>{gameState?.roomInfo?.name || 'Genel Masa'}</strong></span>
-        {kurallar && kurallar.mod !== 'klasik' && (
-          <span style={{ background: kurallar.mod === 'hizli' ? '#ffeaa7' : '#dff9fb', color: '#2f3542', padding: '1px 8px', borderRadius: '10px', fontSize: '0.68rem', fontWeight: 800 }}>
-            {kurallar.mod === 'hizli' ? '⚡ Hızlı' : '🎰 Otopark'}
-          </span>
-        )}
+        {(() => {
+          const rozet = kurallar && kurallar.mod !== 'klasik' ? modRozeti(kurallar.mod) : null;
+          if (!rozet) return null;
+          return (
+            <span style={{ background: rozet.bg, color: rozet.renk, padding: '1px 8px', borderRadius: '10px', fontSize: '0.68rem', fontWeight: 800 }}>
+              {rozet.etiket}
+            </span>
+          );
+        })()}
         {kurallar?.otoparkIkramiyesi && (gameState?.otoparkKasasi || 0) > 0 && (
           <span style={{ background: '#fff4d6', color: '#b7791f', padding: '1px 8px', borderRadius: '10px', fontSize: '0.68rem', fontWeight: 800 }} title="Otopark'a gelen bu parayı alır!">
             🎰 Ortada: ${gameState.otoparkKasasi}
@@ -133,6 +167,9 @@ export default function OyunEkrani({
           )}
         </div>
 
+        <button type="button" className="rozet-masaustu" onClick={(e) => { e.stopPropagation(); soundManager.playClick(); onTapularAc(); }} style={ustButon({ background: 'linear-gradient(135deg, #00b894, #00a8ff)', boxShadow: '0 2px 5px rgba(0,184,148,0.35)' })} title="Kimde hangi tapu var?">
+          🗺️ Tapular
+        </button>
         <button type="button" onClick={(e) => { e.stopPropagation(); soundManager.playClick(); onIkonSec(); }} style={ustButon({ background: 'linear-gradient(135deg, #e84393, #fd79a8)', boxShadow: '0 2px 5px rgba(232,67,147,0.35)' })} title="Piyon simgeni değiştir">
           🎭 Piyon
         </button>
@@ -294,21 +331,30 @@ export default function OyunEkrani({
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: '8px', marginTop: '15px', width: '100%' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '15px', width: '100%' }}>
           <button
-            onClick={() => { soundManager.playClick(); onMalvarligiAc(); }}
-            style={{ flex: 1, background: 'linear-gradient(135deg, #00b894, #00cec9)', color: '#fff', border: 'none', padding: '10px 8px', borderRadius: '16px', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer', boxShadow: '0 4px 10px rgba(0, 184, 148, 0.3)' }}
-            title="Tapularını ve binalarını yönet"
+            onClick={() => { soundManager.playClick(); onTapularAc(); }}
+            style={{ width: '100%', background: 'linear-gradient(135deg, #0984e3, #6c5ce7)', color: '#fff', border: 'none', padding: '10px 8px', borderRadius: '14px', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer', boxShadow: '0 4px 10px rgba(9, 132, 227, 0.28)' }}
+            title="Kimde Yeniköy, Taksim veya diğer tapular var gör"
           >
-            🏘️ MAL VARLIĞI
+            🗺️ KİMDE HANGİ TAPU?
           </button>
-          <button
-            onClick={() => { soundManager.playClick(); socket.emit('declare_bankruptcy'); }}
-            style={{ flex: 1, background: 'rgba(235, 77, 75, 0.12)', color: '#eb4d4b', border: '2px dashed #eb4d4b', padding: '10px 8px', borderRadius: '16px', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer', boxShadow: 'none' }}
-            title="Tüm varlıkları devret ve oyundan çekil"
-          >
-            💥 İFLAS ET
-          </button>
+          <div style={{ display: 'flex', gap: '8px', width: '100%' }}>
+            <button
+              onClick={() => { soundManager.playClick(); onMalvarligiAc(); }}
+              style={{ flex: 1, background: 'linear-gradient(135deg, #00b894, #00cec9)', color: '#fff', border: 'none', padding: '10px 8px', borderRadius: '14px', fontWeight: 800, fontSize: '0.8rem', cursor: 'pointer', boxShadow: '0 4px 10px rgba(0, 184, 148, 0.3)' }}
+              title="Tapularını ve binalarını yönet"
+            >
+              {tamSetSayisi > 0 ? `🏗️ YÜKSELT (${tamSetSayisi})` : '🏘️ MAL VARLIĞI'}
+            </button>
+            <button
+              onClick={() => { soundManager.playClick(); onIflasIstegi(); }}
+              style={{ flex: 1, background: 'rgba(235, 77, 75, 0.12)', color: '#eb4d4b', border: '2px dashed #eb4d4b', padding: '10px 8px', borderRadius: '14px', fontWeight: 800, fontSize: '0.8rem', cursor: 'pointer', boxShadow: 'none' }}
+              title="Tüm varlıkları devret ve oyundan çekil"
+            >
+              💥 İFLAS ET
+            </button>
+          </div>
         </div>
 
         <h2 style={{ marginTop: '25px', borderBottom: '2px dashed rgba(0,0,0,0.1)', paddingBottom: '10px', color: '#2f3542' }}>Oyun Geçmişi</h2>
@@ -319,77 +365,99 @@ export default function OyunEkrani({
         </div>
       </div>
 
-      {/* MOBİL HIZLI ZAR ATMA YÜZEN MENÜSÜ */}
-      {isMyTurn && !propertyOffer && !activePlayer?.inJail && !diceResult && !isRollingOrMoving && (
-        <div className="mobile-only-floating-bar" style={{ position: 'fixed', bottom: '22px', left: '50%', transform: 'translateX(-50%)', WebkitTransform: 'translateX(-50%)', zIndex: 8900, display: 'flex', justifyContent: 'center', alignItems: 'center', width: '92%', maxWidth: '340px', pointerEvents: 'auto' }}>
+      {/* MOBİL ALT KONTROL ÇUBUĞU — çakışma olmadan tüm tuşlara tek dokunuşla erişim */}
+      <div className="mobile-only-floating-bar mobile-bottom-dock">
+        {/* Sıra bendeyken kontekst aksiyon satırı (ZAR AT / KODESTEN ÇIK) */}
+        {isMyTurn && !propertyOffer && !activePlayer?.inJail && !diceResult && !isRollingOrMoving && (
           <button
+            type="button"
+            className="mobile-dock-roll-btn"
             onClick={handleRollDice}
-            style={{
-              width: '100%',
-              background: 'linear-gradient(135deg, #00b894, #00cec9)',
-              color: '#fff',
-              border: '3px solid #ffffff',
-              padding: '14px 20px',
-              borderRadius: '30px',
-              fontSize: '1.25rem',
-              fontWeight: 900,
-              cursor: 'pointer',
-              boxShadow: '0 10px 30px rgba(0, 184, 148, 0.55), 0 0 20px rgba(255, 255, 255, 0.4)',
-              letterSpacing: '1px'
-            }}
           >
             🎲 ZAR AT
           </button>
-        </div>
-      )}
+        )}
 
-      {/* KODESTEN ÇIKIŞ YÜZEN MENÜ */}
-      {isMyTurn && !propertyOffer && activePlayer?.inJail && !diceResult && !isRollingOrMoving && (
-        <div className="mobile-only-floating-bar" style={{ position: 'fixed', bottom: '25px', left: '50%', transform: 'translateX(-50%)', zIndex: 8900, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '12px', width: '94%', maxWidth: '560px', background: 'rgba(15, 23, 42, 0.9)', WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)', padding: '14px 18px', borderRadius: '24px', border: '2px solid rgba(255, 255, 255, 0.15)', boxShadow: '0 15px 40px rgba(0,0,0,0.6)' }}>
+        {isMyTurn && !propertyOffer && activePlayer?.inJail && !diceResult && !isRollingOrMoving && (
+          <div style={{ display: 'flex', gap: '8px', width: '100%' }}>
+            <button
+              type="button"
+              onClick={() => { soundManager.playCoin(); socket.emit('pay_jail_fine'); }}
+              style={{ flex: 1, background: 'linear-gradient(135deg, #e84118, #c23616)', color: '#fff', border: '2px solid #fff', padding: '11px 10px', borderRadius: '14px', fontSize: '0.88rem', fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 14px rgba(232,65,24,0.45)' }}
+            >
+              🔓 ${kurallar?.kefaletBedeli ?? 50} Öde
+            </button>
+            <button
+              type="button"
+              onClick={handleRollDice}
+              style={{ flex: 1, background: 'linear-gradient(135deg, #0984e3, #6c5ce7)', color: '#fff', border: '2px solid #fff', padding: '11px 10px', borderRadius: '14px', fontSize: '0.88rem', fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 14px rgba(9,132,227,0.45)' }}
+            >
+              🎲 Çift Zar
+            </button>
+          </div>
+        )}
+
+        {/* Her zaman görünür 5 hızlı düğme: Tapular | Yükselt | Sohbet | İflas | Geçmiş */}
+        <div className="mobile-dock-row">
           <button
-            onClick={() => { soundManager.playCoin(); socket.emit('pay_jail_fine'); }}
-            style={{ flex: '1 1 200px', background: 'linear-gradient(135deg, #e84118, #c23616)', color: '#fff', border: '2px solid #fff', padding: '13px 16px', borderRadius: '16px', fontSize: '1rem', fontWeight: 900, cursor: 'pointer', boxShadow: '0 6px 20px rgba(232, 65, 24, 0.5)' }}
+            type="button"
+            className="mobile-dock-btn"
+            onClick={() => { soundManager.playClick(); onTapularAc(); }}
+            style={{ background: 'linear-gradient(135deg, #0984e3, #74b9ff)' }}
           >
-            🔓 ${kurallar?.kefaletBedeli ?? 50} ÖDE VE ÇIK
+            <span className="mobile-dock-icon">🗺️</span>
+            <span className="mobile-dock-label">Tapular</span>
           </button>
+
           <button
-            onClick={handleRollDice}
-            style={{ flex: '1 1 200px', background: 'linear-gradient(135deg, #0984e3, #6c5ce7)', color: '#fff', border: '2px solid #fff', padding: '13px 16px', borderRadius: '16px', fontSize: '1rem', fontWeight: 900, cursor: 'pointer', boxShadow: '0 6px 20px rgba(9, 132, 227, 0.5)' }}
+            type="button"
+            className={`mobile-dock-btn ${yukseltilebilirSetSayisi > 0 ? 'dock-pulse' : ''}`}
+            onClick={() => { soundManager.playClick(); onMalvarligiAc(); }}
+            style={{ background: tamSetSayisi > 0 ? 'linear-gradient(135deg, #00b894, #00cec9)' : 'linear-gradient(135deg, #6c5ce7, #a29bfe)' }}
           >
-            🎲 ÇİFT ZAR DENE
+            {tamSetSayisi > 0 && (
+              <span className="mobile-dock-badge" style={{ background: yukseltilebilirSetSayisi > 0 ? '#f1c40f' : '#2f3542', color: yukseltilebilirSetSayisi > 0 ? '#2f3542' : '#fff' }}>
+                {tamSetSayisi}
+              </span>
+            )}
+            <span className="mobile-dock-icon">{tamSetSayisi > 0 ? '🏗️' : '🏘️'}</span>
+            <span className="mobile-dock-label">{tamSetSayisi > 0 ? 'Yükselt' : 'Malım'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="mobile-dock-btn"
+            onClick={() => { soundManager.playClick(); if (onSohbetToggle) onSohbetToggle(); }}
+            style={{ background: 'linear-gradient(135deg, #3742fa, #5352ed)' }}
+          >
+            {okunmamisMesaj > 0 && (
+              <span className="mobile-dock-badge">{okunmamisMesaj}</span>
+            )}
+            <span className="mobile-dock-icon">💬</span>
+            <span className="mobile-dock-label">Sohbet</span>
+          </button>
+
+          <button
+            type="button"
+            className="mobile-dock-btn"
+            onClick={() => { soundManager.playClick(); onIflasIstegi(); }}
+            style={{ background: 'linear-gradient(135deg, #eb4d4b, #d63031)' }}
+          >
+            <span className="mobile-dock-icon">💥</span>
+            <span className="mobile-dock-label">İflas</span>
+          </button>
+
+          <button
+            type="button"
+            className="mobile-dock-btn"
+            onClick={() => { soundManager.playClick(); toggleRight(); }}
+            style={{ background: 'linear-gradient(135deg, #57606f, #2f3542)' }}
+          >
+            <span className="mobile-dock-icon">📋</span>
+            <span className="mobile-dock-label">Geçmiş</span>
           </button>
         </div>
-      )}
-
-      {/* MOBİL HIZLI MAL VARLIĞI YÜZEN BUTONU — Ev/otel yükseltmesi için yan menüyü açmaya gerek kalmaz */}
-      <button
-        className="mobile-only-floating-bar"
-        onClick={() => { soundManager.playClick(); onMalvarligiAc(); }}
-        style={{
-          position: 'fixed',
-          bottom: '22px',
-          right: '16px',
-          zIndex: 8800,
-          width: '56px',
-          height: '56px',
-          borderRadius: '50%',
-          background: 'linear-gradient(135deg, #6c5ce7, #a29bfe)',
-          color: '#fff',
-          border: '3px solid rgba(255,255,255,0.6)',
-          fontSize: '1.5rem',
-          fontWeight: 900,
-          cursor: 'pointer',
-          boxShadow: '0 8px 25px rgba(108, 92, 231, 0.55), 0 0 15px rgba(162, 155, 254, 0.3)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 0,
-          pointerEvents: 'auto'
-        }}
-        title="Tapu & Bina Yönetimi — Ev/Otel Kur"
-      >
-        🏘️
-      </button>
+      </div>
     </div>
   );
 }

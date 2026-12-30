@@ -45,13 +45,13 @@ const MODLAR = {
   },
   tamset: {
     ad: 'Tam Set Başlangıç Modu',
-    aciklama: 'Her oyuncu oyun başında rastgele 1, 2 veya 3 tam renk seti (tekel) alarak başlar ve kıyasıya rekabet hızla başlar!',
+    aciklama: 'Her oyuncu oyuna rastgele 1 tam renk seti (tekel) alarak başlar ve hemen ev/otel kurmaya geçebilir!',
     ikon: '🏰',
     kurallar: { tamSetModu: true, tamSetSayisi: 1, acikArtirma: false }
   },
   tamset2: {
-    ad: 'Double Full‑Set Başlangıç Modu',
-    aciklama: 'Her oyuncuya rastgele 2 tam renk seti (tekel) dağıtılır, ardından klasik kurallar ile devam eder.',
+    ad: 'Çift Tam Set Başlangıç Modu',
+    aciklama: 'Her oyuncuya oyun başında rastgele 2 tam renk seti (tekel) dağıtılır, ardından klasik kurallar ile devam eder.',
     ikon: '🂠',
     kurallar: { tamSetModu: true, tamSetSayisi: 2, acikArtirma: false }
   },

@@ -7,6 +7,17 @@ import { socket } from '../baglanti';
 import { soundManager } from '../utils/soundManager';
 import { bildir } from './Bildirimler';
 
+const modRozeti = (mod) => {
+  switch (mod) {
+    case 'hizli': return { etiket: '⚡ Hızlı', bg: '#ffeaa7', renk: '#2f3542' };
+    case 'tamset': return { etiket: '🏰 Tam Set', bg: '#dfe6e9', renk: '#2d3436' };
+    case 'tamset2': return { etiket: '🂠 2x Tam Set', bg: '#e0c3fc', renk: '#2d3436' };
+    case 'otopark': return { etiket: '🎰 Otopark', bg: '#dff9fb', renk: '#2f3542' };
+    case 'zengin': return { etiket: '👑 Zengin', bg: '#fff3cd', renk: '#7a5200' };
+    default: return null;
+  }
+};
+
 export default function Lobi({
   currentUser, roomsList, onlineUsersList, chatMessages,
   onMasayaKatil, onMasaSil, onCikis, onProfilAc, onYonetimAc, onMasaKurAc
@@ -103,11 +114,15 @@ export default function Lobi({
                   <div style={{ flex: '1 1 auto', minWidth: 0 }}>
                     <div style={{ fontWeight: 800, color: '#2f3542', fontSize: '0.92rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {r.name}
-                      {r.mod && r.mod !== 'klasik' && (
-                        <span style={{ fontSize: '0.68rem', background: r.mod === 'hizli' ? '#ffeaa7' : '#dff9fb', color: '#2f3542', padding: '1px 6px', borderRadius: '8px', marginLeft: '6px', fontWeight: 700 }}>
-                          {r.mod === 'hizli' ? '⚡ Hızlı' : '🎰 Otopark'}
-                        </span>
-                      )}
+                      {(() => {
+                        const rozet = r.mod && r.mod !== 'klasik' ? modRozeti(r.mod) : null;
+                        if (!rozet) return null;
+                        return (
+                          <span style={{ fontSize: '0.68rem', background: rozet.bg, color: rozet.renk, padding: '1px 6px', borderRadius: '8px', marginLeft: '6px', fontWeight: 700 }}>
+                            {rozet.etiket}
+                          </span>
+                        );
+                      })()}
                       {r.basladi && <span style={{ fontSize: '0.68rem', background: '#eccc68', color: '#2f3542', padding: '1px 6px', borderRadius: '8px', marginLeft: '6px', fontWeight: 700 }}>💾 Devam Ediyor</span>}
                     </div>
                     <div style={{ fontSize: '0.78rem', color: '#747d8c', marginTop: '3px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
